@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sacramento — MMORPG</title>
+<meta name="description" content="Sacramento: MMORPG 3D de exploração, cidades, masmorras escondidas e criaturas raras.">
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#161b22; --card:#1c2330; --line:#2d3748;
+    --text:#e8edf5; --muted:#9aa7ba; --accent:#e8a33d; --accent2:#b96a1b;
+    --ok:#3fb96b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+  a{color:var(--accent)}
+  header{
+    position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;
+    padding:12px 20px;background:rgba(13,17,23,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)
+  }
+  .logo{font-weight:800;font-size:1.15rem;letter-spacing:.02em}
+  .logo span{color:var(--accent)}
+  nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+  nav a:hover{color:var(--text)}
+  .hero{
+    text-align:center;padding:72px 20px 56px;
+    background:
+      radial-gradient(900px 420px at 50% -80px, rgba(232,163,61,.22), transparent 60%),
+      radial-gradient(700px 380px at 15% 10%, rgba(63,120,185,.18), transparent 60%),
+      linear-gradient(180deg,#101722,var(--bg));
+    border-bottom:1px solid var(--line)
+  }
+  .hero h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;letter-spacing:.01em}
+  .hero h1 span{color:var(--accent)}
+  .hero p{max-width:680px;margin:18px auto 0;color:var(--muted);font-size:1.08rem}
+  .btn{
+    display:inline-block;margin-top:30px;padding:16px 46px;border:none;cursor:pointer;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));color:#1a1206;
+    font-size:1.2rem;font-weight:800;border-radius:999px;text-decoration:none;
+    box-shadow:0 8px 28px rgba(232,163,61,.35);transition:transform .12s ease, box-shadow .12s ease
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(232,163,61,.45)}
+  .btn:active{transform:translateY(0)}
+  .hero .hint{margin-top:14px;font-size:.9rem;color:var(--muted)}
+  main{max-width:1080px;margin:0 auto;padding:0 20px}
+  section{padding:52px 0 8px}
+  h2{font-size:1.7rem;margin-bottom:8px}
+  h2 span{color:var(--accent)}
+  .sub{color:var(--muted);max-width:720px;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{font-size:1.05rem;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:.95rem}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+       color:var(--accent);border:1px solid var(--accent2);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+  /* Área do jogo */
+  #jogar{padding-bottom:40px}
+  .game-shell{background:#000;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .game-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line)}
+  .game-bar .title{font-weight:700;font-size:.95rem}
+  .game-bar .spacer{flex:1}
+  .small-btn{
+    padding:8px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    background:var(--card);color:var(--text);font-size:.9rem;font-weight:600
+  }
+  .small-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .game-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#05070b}
+  .game-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+  .game-placeholder{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;text-align:center;padding:24px;color:var(--muted)
+  }
+  .game-placeholder strong{color:var(--text);font-size:1.15rem}
+  .game-shell:fullscreen{border-radius:0}
+  .game-shell:fullscreen .game-frame-wrap{aspect-ratio:auto;height:calc(100% - 49px)}
+  .status{margin-top:12px;font-size:.92rem;color:var(--muted)}
+  .status b{color:var(--ok)}
+  footer{margin-top:64px;padding:28px 20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.9rem}
+  @media (max-width:640px){
+    nav{display:none}
+    .hero{padding:48px 16px 40px}
+    .game-frame-wrap{aspect-ratio:4/3}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Reino <span>Sem Nome</span></div>
+  <nav>
+    <a href="#sobre">O jogo</a>
+    <a href="#mundo">O mundo</a>
+    <a href="#classes">Profissões</a>
+    <a href="#jogar">Jogar</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Reino <span>Sem Nome</span></h1>
+  <p>Um MMORPG de exploração em campo aberto: mais de dez cidades, cada uma com seu rei,
+     castelo e igreja, masmorras escondidas, áreas de caça em todos os biomas e criaturas
+     de nível deus que quase ninguém viu.</p>
+  <a class="btn" href="#jogar" id="btn-jogar-topo">▶ Jogar</a>
+  <div class="hint">Melhor jogado no computador, em tela cheia.</div>
+</div>
+
+<main>
+
+  <section id="sobre">
+    <h2>Sobre <span>o jogo</span></h2>
+    <p class="sub">Você cria seu personagem — raça, altura, fisionomia — escolhe uma profissão
+       e sai para explorar um continente enorme. Sem caminho apontado: quem descobre as rotas,
+       os segredos e as masmorras é você.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Exploração</span>
+        <h3>Continente gigante</h3>
+        <p>Neve, deserto egípcio, vulcão, floresta única com selva e mata sombria, pântano,
+           planície e praias. Cidade é cidade, área de caça é área de caça, masmorra é masmorra.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Masmorras</span>
+        <h3>Descidas escondidas</h3>
+        <p>Masmorras simples com 5 andares, cada andar com criaturas mais fortes até o líder.
+           E uma Masmorra Principal com 50 andares que já começa acima de qualquer chefe comum.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Progressão</span>
+        <h3>Atributos na sua mão</h3>
+        <p>Pontos de atributo a cada nível para montar o personagem do seu jeito, habilidades que
+           evoluem com o uso, relíquias únicas e forja com raridades até o mítico.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Lendas</span>
+        <h3>12 criaturas deus</h3>
+        <p>Só existe uma de cada, raríssimas. Quem derrubar uma carrega a marca dela para
+           todo mundo ver.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mundo">
+    <h2>O <span>mundo</span></h2>
+    <p class="sub">Regiões separadas por montanhas, cânions e rios — cada uma com suas cidades,
+       suas caçadas e seus perigos.</p>
+    <div class="grid">
+      <div class="card"><h3>❄️ Terra gélida</h3><p>Três cidades na neve, lago congelado e a Masmorra Principal escondida no canto do mundo.</p></div>
+      <div class="card"><h3>🌲 Floresta única</h3><p>Floresta normal, selva e mata sombria numa mata só, com a cidade assombrada do lado de fora.</p></div>
+      <div class="card"><h3>🏜️ Deserto e Egito</h3><p>Khem, pirâmides, oásis e tumbas. Uma das pirâmides é uma masmorra.</p></div>
+      <div class="card"><h3>🌋 Vulcão</h3><p>Ferro Vivo e Cinza Alta, uma de cada lado. Entrar não é só andar: ponte guardada por elfos de fogo, minas e pontos de teleporte.</p></div>
+      <div class="card"><h3>⚓ Portos</h3><p>Três cidades portuárias com navegação para pescar — e, com muita sorte, encontrar o Rei dos Mares.</p></div>
+      <div class="card"><h3>🏝️ Ilhas secretas</h3><p>Cinco ilhas especiais, impossíveis de alcançar sem o mapa de acesso e a autorização certa.</p></div>
+    </div>
+  </section>
+
+  <section id="classes">
+    <h2>Profissões</h2>
+    <p class="sub">Dezesseis profissões equalizadas no começo — nenhuma nasce quebrada, nenhuma nasce inútil.
+       O que diferencia é como você distribui seus pontos.</p>
+    <div class="grid">
+      <div class="card"><h3>⚔️ Guerreiro</h3><p>Equilíbrio de força e técnica para quem quer resolver na espada.</p></div>
+      <div class="card"><h3>🛡️ Cavaleiro Pesado</h3><p>Muito life e muita defesa. A profissão “defeituosa” que transforma defesa em dano.</p></div>
+      <div class="card"><h3>🔮 Mago</h3><p>Chapéu pontudo, manto e cajado: dano mágico alto, corpo frágil.</p></div>
+      <div class="card"><h3>🏹 Arqueiro</h3><p>Precisão e distância. Marca o alvo e atira de longe.</p></div>
+      <div class="card"><h3>✨ E mais 12</h3><p>Paladino, Druida, Ladino, Necromante, Bárbaro, Clérigo, Monge, Caçador de Feras,
+         Caçador de Relíquias, Ferreiro de Guerra, Duelista e Guardião de Portais.</p></div>
+    </div>
+  </section>
+
+  <section id="jogar">
+    <h2>Jogar <span>agora</span></h2>
+    <p class="sub">O jogo roda aqui embaixo, embutido na página. Use o botão de tela cheia para jogar melhor no PC.</p>
+
+    <div class="game-shell" id="game-shell">
+      <div class="game-bar">
+        <span class="title">🎮 Sacramento</span>
+        <span class="spacer"></span>
+        <button class="small-btn" id="btn-carregar" type="button">Carregar o jogo</button>
+        <button class="small-btn" id="btn-tela-cheia" type="button">⛶ Tela cheia</button>
+      </div>
+      <div class="game-frame-wrap">
+        <!--
+          O jogo em si fica no arquivo jogo.html, na mesma pasta deste index.html.
+          Quando o arquivo do jogo for colocado aqui, o botão "Carregar o jogo"
+          mostra ele embutido nesta área.
+        -->
+        <iframe id="game-frame" title="Sacramento — jogo" allow="fullscreen" allowfullscreen></iframe>
+        <div class="game-placeholder" id="game-placeholder">
+          <strong>O jogo carrega aqui</strong>
+          <span>Clique em <b>Carregar o jogo</b> para começar.<br>
+          (O arquivo do jogo, <code>jogo.html</code>, precisa estar na mesma pasta desta página.)</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="status" id="status-jogo">Status: aguardando você clicar em Carregar o jogo.</p>
+  </section>
+
+</main>
+
+<footer>
+  Sacramento — projeto em construção. Nome provisório, mundo em expansão.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var shell = document.getElementById("game-shell");
+  var frame = document.getElementById("game-frame");
+  var placeholder = document.getElementById("game-placeholder");
+  var status = document.getElementById("status-jogo");
+  var btnCarregar = document.getElementById("btn-carregar");
+  var btnTelaCheia = document.getElementById("btn-tela-cheia");
+  var btnTopo = document.getElementById("btn-jogar-topo");
+  var carregado = false;
+
+  function setStatus(html) {
+    status.innerHTML = "Status: " + html;
+  }
+
+  function carregarJogo() {
+    if (carregado) {
+      setStatus("<b>jogo já carregado.</b> Bom jogo!");
+      return;
+    }
+    carregado = true;
+    setStatus("carregando o jogo…");
+    frame.style.display = "block";
+    placeholder.style.display = "none";
+    frame.src = "jogo.html";
+    btnCarregar.textContent = "Jogo carregado ✓";
+    btnCarregar.disabled = true;
+  }
+
+  frame.addEventListener("load", function () {
+    if (!carregado) return;
+    // Se jogo.html ainda não existir no servidor, o navegador mostra a página
+    // de erro dentro do quadro. Não dá para ler o conteúdo de outro documento
+    // com segurança em todos os casos, então só confirmamos o carregamento.
+    setStatus("<b>jogo carregado.</b> Se aparecer uma página de erro aqui dentro, " +
+              "é porque o arquivo jogo.html ainda não foi colocado junto desta página.");
+  });
+
+  btnCarregar.addEventListener("click", carregarJogo);
+
+  btnTopo.addEventListener("click", function () {
+    // Rola até a área do jogo (o href já faz isso) e já deixa o jogo carregando.
+    carregarJogo();
+  });
+
+  btnTelaCheia.addEventListener("click", function () {
+    if (!carregado) carregarJogo();
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+      return;
+    }
+    var alvo = shell;
+    if (alvo.requestFullscreen) {
+      var p = alvo.requestFullscreen();
+      if (p && p.catch) {
+        p.catch(function () {
+          setStatus("o navegador não deixou entrar em tela cheia. Tente apertar F11.");
+        });
+      }
+    } else {
+      setStatus("este navegador não suporta tela cheia por botão. Tente apertar F11.");
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
