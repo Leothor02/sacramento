@@ -247,6 +247,12 @@
   .attrRow .aval{font-family:Cinzel,serif;font-size:19px;color:#ffe9a8;min-width:34px;text-align:center}
   .plusBtn{width:38px;height:38px;border-radius:10px;border:none;background:linear-gradient(180deg,#8fd0a8,#4f9e57);color:#0d2012;font-size:20px;font-weight:800;flex:0 0 38px}
   .plusBtn:disabled{opacity:.3}
+  .minusBtn{width:38px;height:38px;border-radius:10px;border:1.5px solid #5a6a76;background:#232f3a;color:#f3ead8;font-size:20px;font-weight:800;flex:0 0 38px}
+  .minusBtn:disabled{opacity:.3}
+  .aval .pend{color:#8fd0a8;font-size:14px}
+  #zoomLabel{font-size:10.5px;opacity:.8;text-align:center;line-height:1.5}
+  #attrConfirmRow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+  #attrConfirmRow .note{font-size:12.5px;color:#c9bb99}
   .pointsBanner{padding:11px 14px;border-radius:12px;background:rgba(143,208,168,.13);border:1.5px solid rgba(143,208,168,.55);margin-bottom:12px;font-size:15px}
   .pointsBanner b{color:#8fd0a8;font-size:18px}
   .derivedGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0;font-size:13.5px}
@@ -327,20 +333,21 @@
       <div id="regionLabel">Planície Central</div>
       <div id="clockLabel">📅 1 de janeiro · ☀️ Verão<br>🕗 08:00 · Manhã</div>
       <div id="fpsLabel" style="font-size:11px;opacity:.75;text-align:center">— FPS</div>
+      <div id="zoomLabel">🔍 60%</div>
     </div>
-    <div id="questPanel" class="panel">
-      <h4>📜 Missão</h4>
-      <p id="questText">Fale com a Mestra Lúcia no acampamento da planície.</p>
+    <div id="questPanel" class="panel hidden">
+      <h4>📜 Missões</h4>
+      <p id="questText"></p>
     </div>
   </div>
 
   <div id="adjustPanel" class="panel hidden">
     <h4>🛠️ Modo ajuste — arrume o mapa por dentro</h4>
     <p>Clique em qualquer lugar do mundo (ou do minimapa) para <b>teleportar</b>. Posição: <span id="coords">—</span></p>
-    <p>O spawn é <b>provisório</b>: nenhuma cidade é a inicial nem a final. Erupções do vulcão: <b id="eruptText">0/20</b> (o símbolo roxo só abre com 20).</p>
+    <p>Nascimento: <b>Porto das Marés</b> (primeira cidade da esquerda). Respawn: casa de repouso. Erupções do vulcão: <b id="eruptText">0/20</b>.</p>
     <div class="row">
-      <button class="btn" id="btnSetSpawn">📍 Definir spawn aqui</button>
-      <button class="btn" id="btnGoSpawn">Ir ao spawn</button>
+      <button class="btn" id="btnSetSpawn">📍 Definir respawn aqui</button>
+      <button class="btn" id="btnGoSpawn">Ir ao respawn</button>
       <button class="btn" id="btnErupt">🌋 Simular erupção (+1)</button>
       <button class="btn" id="btnGiveAxe">🪓 Dar machado</button>
       <button class="btn" id="btnLevelUp">⬆️ +1 nível</button>
@@ -518,19 +525,19 @@ var nextId=1, timeNow=0;
    caça, todas com rei, castelo e igreja dentro das muralhas.
    Nenhuma cidade é inicial nem final. */
 var CITIES=[
- {name:"Gélida Coroa",x:93,y:32,w:58,h:35,theme:"snow",king:"Rei Bóreas",gate:"s",desc:"A maior cidade da neve ampliada, com ruas largas, praça e todas as lojas. A Masmorra Principal dorme no canto superior esquerdo do continente."},
+ {name:"Gélida Coroa",x:93,y:32,w:58,h:35,theme:"snow",king:"Rei Bóreas",gate:"s",desc:"A maior cidade da neve, com ruas largas, praça e todas as lojas."},
  {name:"Alto Nevado",x:255,y:27,w:48,h:32,theme:"snow",king:"Rainha Íris do Gelo",gate:"s",desc:"Cidade média da neve, de caçadores, lenhadores e mercadores de peles."},
  {name:"Vila do Frio",x:438,y:38,w:35,h:26,theme:"snowpoor",king:"Rei Tomasino",gate:"s",desc:"Vilarejo pobre da neve, no canto nordeste. Pouco ouro, muita lenha, sopa quente e lojas honestas."},
  {name:"Pedra do Rei",x:168,y:99,w:54,h:35,theme:"plain",king:"Rei Aldemar",gate:"s",desc:"Cidade-castelo da planície, encostada nas montanhas da neve. Praça grande e todas as lojas que um aventureiro precisa."},
  {name:"Porto das Marés",x:40,y:102,w:42,h:30,theme:"port",king:"Rei Salgado",gate:"e",desc:"Porto do oeste. Barcos saem para pescar — e, com muita sorte, ver coisas grandes no mar."},
- {name:"Porto do Farol",x:434,y:98,w:42,h:30,theme:"port",king:"Rainha Faroleira",gate:"w",desc:"Porto do nordeste desértico, com mercado de peixes e artefatos do mar. Abaixo dele, um ponto roxo de teleporte leva ao norte do vulcão."},
+ {name:"Porto do Farol",x:434,y:98,w:42,h:30,theme:"port",king:"Rainha Faroleira",gate:"w",desc:"Porto do nordeste desértico, com mercado de peixes e artefatos do mar."},
  {name:"Porto Serena",x:38,y:278,w:42,h:30,theme:"port",king:"Rei Maré Baixa",gate:"e",desc:"Porto do sudoeste, águas calmas, peixe fresco e ruas de pedra clara."},
  {name:"Véu Negro",x:38,y:196,w:42,h:30,theme:"dark",king:"Rei Sem Rosto",gate:"e",desc:"Cidade sombria do oeste, fora da floresta negra e longe demais do pântano para o conforto de qualquer um."},
  {name:"Toca Verde",x:252,y:195,w:38,h:29,theme:"jungle",king:"Rainha Onça",gate:"w",desc:"Cidade selvagem na beira da selva, antes do rio que separa o vulcão."},
  {name:"Oásis de Vidro",x:355,y:182,w:45,h:32,theme:"desert",king:"Rei Solano",gate:"w",desc:"Cidade do oásis. A água vale mais que ouro aqui — e as caravanas param para comerciar."},
- {name:"Khem, Cidade do Egito",x:418,y:168,w:48,h:32,theme:"egypt",king:"Faraó Ramsés do Sol",gate:"w",desc:"Cidade egípcia de arenito e ouro: palácio do faraó, templo, obeliscos, esfinge e as grandes pirâmides logo a leste. Escaravelhos, múmias e tesouros dormem sob a areia."},
- {name:"Ferro Vivo",x:325,y:306,w:45,h:32,theme:"forge",king:"Rei Bigorna",gate:"n",desc:"Cidade das forjas no sudoeste das Terras de Cinza. O bairro dos ferreiros fica dentro das muralhas. A lava entra pela esquerda, passa por baixo da cidade e sai embaixo, rumo ao mar."},
- {name:"Cinza Alta",x:438,y:268,w:45,h:32,theme:"mine",king:"Rainha Obsidiana",gate:"e",desc:"Mineradores de obsidiana e enxofre, a leste do vulcão. Portão de pessoas à direita; a lava entra pela esquerda, atravessa por baixo e sai pela parte inferior."}
+ {name:"Khem, Cidade do Egito",x:418,y:168,w:48,h:32,theme:"egypt",king:"Faraó Ramsés do Sol",gate:"w",desc:"Cidade egípcia de arenito e ouro: palácio do faraó, templo, obeliscos e esfinge."},
+ {name:"Ferro Vivo",x:325,y:306,w:45,h:32,theme:"forge",king:"Rei Bigorna",gate:"n",desc:"Cidade das forjas no sudoeste das Terras de Cinza. O bairro dos ferreiros fica dentro das muralhas."},
+ {name:"Cinza Alta",x:438,y:268,w:45,h:32,theme:"mine",king:"Rainha Obsidiana",gate:"e",desc:"Mineradores de obsidiana e enxofre, a leste do vulcão."}
 ];
 function cityAt(tx,ty){for(var i=0;i<CITIES.length;i++){var c=CITIES[i];
   if(tx>=c.x-c.w/2&&tx<c.x+c.w/2&&ty>=c.y-c.h/2&&ty<c.y+c.h/2)return c}return null}
@@ -658,6 +665,8 @@ CITIES.forEach(function(c){
   var x0=Math.round(c.x-c.w/2),y0=Math.round(c.y-c.h/2),x1=x0+c.w,y1=y0+c.h;
   function addB(x,y,w,h,type){var b={x:x,y:y,w:w,h:h,type:type,city:c};buildings.push(b);return b}
   addB(c.x-5.5,y0+1.5,11,6,"castle");                       /* castelo/palácio do rei */
+  c.rest=addB(x0+1.5,y0+1.5,6,5,"resthouse");              /* casa de repouso: troca o respawn */
+  c.restDoor={x:x0+4.5,y:y0+7.4};                          /* porta da casa de repouso (respawn) */
   addB(x0+1.5,c.y-3.2,6,6,"church");                       /* igreja/templo dentro das muralhas */
   c.shops={
     weapon:addB(x1-8,y0+1.5,6.5,5,"weaponshop"),       /* loja de armas */
@@ -743,8 +752,17 @@ function treeAtRaw(tx,ty){
   if(b==="volcano")return null; /* sem árvores no topo/cratera: região devastada */
   if(tx>=297&&ty>=240)return null; /* área do vulcão devastada: sem árvores */
   for(var pi=0;pi<PORTALS.length;pi++)if(Math.hypot(tx-PORTALS[pi].x,ty-PORTALS[pi].y)<3)return null;
-  var d={forest:.15,jungle:.19,darkforest:.17,snow:.07,plain:.025,swamp:.06,desert:.025,ash:.012,beach:.02,mountain:.03}[b]||0;
-  if(hash(tx*11+7,ty*13+3)>=d)return null;
+  var d={forest:.085,jungle:.10,darkforest:.09,snow:.07,plain:.025,swamp:.06,desert:.025,ash:.012,beach:.02,mountain:.03}[b]||0;
+  var hv=hash(tx*11+7,ty*13+3);
+  if(hv>=d)return null;
+  /* floresta ABERTA: árvore vizinha mais "forte" suprime esta, então sobra
+     espaço de sobra para 2-3 jogadores (e os bichos) passarem entre elas */
+  if(b==="forest"||b==="jungle"||b==="darkforest"){
+    for(var ndx=-1;ndx<=1;ndx++)for(var ndy=-1;ndy<=1;ndy++){
+      if(!ndx&&!ndy)continue;
+      if(hash((tx+ndx)*11+7,(ty+ndy)*13+3)<hv*0.55)return null;
+    }
+  }
   return b==="snow"?"pine":b==="desert"?"cactus":b==="swamp"?"dead":b==="beach"?"palm":b==="ash"?"burnt":"tree";
 }
 function treeStanding(tx,ty){
@@ -877,6 +895,7 @@ var ITEMS={
 };
 var LOOT_PRICES={"Madeira":6,"Escama de Serpente":18,"Pena de Coruja":16,"Couro de Urso":38,"Asa de Morcego":14,
  "Cristal de Gelo":34,"Pele de Raposa":26,"Marfim de Mamute":70,"Escaravelho de Ouro":65,"Bandagem Antiga":28,
+ "Tronco":8,"Minério Glacial":30,"Minério da Floresta":24,"Minério do Deserto":28,
  "Olho de Hórus":90,"Pó de Estrela":85,"Coração do Abismo":220,"Gel de Slime":8,"Presa de Javali":14,"Pele de Lobo":22,"Teia de Aranha":16,
  "Pele de Onça":34,"Ferrão de Escorpião":30,"Osso Antigo":24,"Cinza Viva":40,"Fragmento de Obsidiana":55,"Carne de Caranguejo":12};
 /* ================= MONSTROS (bem mais fortes) ================= */
@@ -1030,38 +1049,38 @@ var HUNT_ZONES=[
 ];
 var QUESTS=[
  {giver:"Mestra Lúcia",title:"Slimes da planície",target:"slime",need:5,xp:80,gold:60,
-  offer:"Os slimes estão comendo as plantações do acampamento — e eles estão bem mais bravos do que parecem. Derrote 5 slimes aqui na planície. Se a vida apertar, aperte 1 para beber a poção.",
+  offer:"Os slimes estão comendo as plantações do acampamento — e eles estão bem mais bravos do que parecem. Derrote 5 slimes aqui na planície.",
   done:"Ótimo trabalho! A planície respira de novo."},
  {giver:"Mestra Lúcia",title:"Presas na estrada",target:"boar",need:5,xp:150,gold:110,
-  offer:"Javalis estão atacando quem passa pela estrada do oeste. Derrote 5 javalis. Dica: o Lenhador Bento, em Pedra do Rei, vende machado — a floresta só abre caminho para quem corta as árvores.",
-  done:"Estrada livre! E já comprou seu machado?"},
+  offer:"Javalis estão atacando quem passa pela estrada do oeste. Derrote 5 javalis.",
+  done:"Estrada livre!"},
  {giver:"Mestra Lúcia",title:"Olhos na floresta",target:"spider",need:6,xp:260,gold:180,
-  offer:"Aranhas da floresta estão descendo para a estrada e o veneno delas é sério. Derrote 6 aranhas. Leve antídoto no slot se puder — aperte o ⚙ do slot para trocar o item.",
+  offer:"Aranhas da floresta estão descendo para a estrada e o veneno delas é sério. Derrote 6 aranhas.",
   done:"Então é verdade: a floresta está inquieta. Tome sua recompensa."},
  {giver:"Mestra Lúcia",title:"Lobos da neve",target:"wolf",need:6,xp:420,gold:300,
-  offer:"Lobos da neve cercaram as rotas do norte. Derrote 6 lobos nas Terras da Neve. Eles são rápidos: distribua seus pontos de atributo com a tecla C antes de ir.",
+  offer:"Lobos da neve cercaram as rotas do norte. Derrote 6 lobos nas Terras da Neve. Eles são rápidos.",
   done:"O norte está mais seguro. Você está ficando forte de verdade."},
  {giver:"Mestra Lúcia",title:"Ferrões do deserto",target:"scorpion",need:6,xp:650,gold:460,
-  offer:"Escorpiões gigantes tomaram o caminho do oásis. Vá pelo norte, contornando o rio, e derrote 6 deles no deserto. A forja vende armas melhores, se o ouro deixar.",
+  offer:"Escorpiões gigantes tomaram o caminho do oásis. Derrote 6 deles no deserto.",
   done:"O deserto respeita você agora."},
  {giver:"Mestra Lúcia",title:"Cinzas no sul",target:"fireelf",need:5,xp:1000,gold:750,
-  offer:"Elfos de fogo fazem tumulto logo depois da ponte do fogo, guardando o vulcão isolado pelo rio. Passar pela ponte é o caminho difícil; os pontos roxos são atalhos. Derrote 5 — e volte vivo.",
+  offer:"Elfos de fogo fazem tumulto nas Terras de Cinza. Derrote 5 — e volte vivo.",
   done:"Você voltou das cinzas! Poucos conseguem."},
  {giver:"Mestra Lúcia",title:"Coração de fogo",target:"elemental",need:4,xp:1600,gold:1200,
-  offer:"Elementais de fogo rondam as Terras de Cinza. Derrote 4 deles. O golem de fogo é menor que o elemental, mas não se engane: ele é uma muralha que anda.",
+  offer:"Elementais de fogo rondam as Terras de Cinza. Derrote 4 deles.",
   done:"O reino inteiro vai ouvir seu nome, lenda."},
  {giver:"Mestra Lúcia",title:"Lenda em construção",target:null,need:0,xp:0,gold:0,
-  offer:"Por enquanto, explore o mundo: 13 cidades, 11 masmorras de 5 andares com líder no fundo, a D10 dos elfos de fogo e a Masmorra Principal de 50 andares no canto superior esquerdo — ela já começa mais forte que chefe de masmorra comum. O símbolo roxo só abre depois de 20 erupções. O resto da história a gente escreve junto.",
+  offer:"Por enquanto, explore o mundo. O resto da história a gente escreve junto.",
   done:""}
 ];
 
 /* ================= ESTADO ================= */
-var SPAWN={x:205*TILE,y:115*TILE}; /* spawn provisório e ajustável */
+var SPAWN={x:40*TILE,y:106*TILE}; /* nascimento dentro da primeira cidade da esquerda: Porto das Marés */
 var player=null,monsters=[],bots=[],npcs=[],projectiles=[],particles=[],floaters=[],interactables=[],drops=[];
 var camera={x:0,y:0},keys={},moveTarget=null,target=null,started=false,adjustMode=false,showLabels=true,showGrid=false,soundOn=true;
 var questState={index:0,stage:"offer",kills:0};
 var eggsFound={},dungeon=null,returnPos=null,regionNow="",toastTimer=null,dialogOpen=false;
-var eruptionCount=0,nextEruptionAt=300,eruptionWarned=false,shake=0,dayT=8/24;
+var eruptionCount=0,nextEruptionDay=0,shake=0,dayT=8/24; /* agenda em dias do jogo, ver scheduleEruption */
 /* ===== TEMPO DE SACRAMENTO: 1 dia do jogo = 15 horas reais =====
    Regra de três: 24h do jogo em 15h reais (1h do jogo = 37,5 min reais).
    Madrugada, manhã, dia, tarde, entardecer e noite duram proporcionalmente.
@@ -1103,6 +1122,18 @@ function advanceClock(gameHours){
   }
   dayT=gameClock.hour/24;
 }
+/* erupção é evento raríssimo: mais ou menos 1x por mês do jogo, e olhe lá
+   (pode passar mês sem nenhuma). Sem aviso na tela: só quem estiver perto
+   vê e ouve. A primeira só depois de semanas de jogo, nunca no dia 1. */
+function totalGameDays(){
+  var d=(gameClock.year-1)*365+gameClock.day;
+  for(var i=0;i<gameClock.month;i++)d+=MONTHS[i][1];
+  return d;
+}
+function scheduleEruption(first){
+  nextEruptionDay=totalGameDays()+(first?irnd(25,70):irnd(24,75));
+}
+scheduleEruption(true);
 function clockText(){
   var sn=seasonOf(gameClock.month),ph=dayPhase(gameClock.hour);
   var hh=Math.floor(gameClock.hour),mm=Math.floor((gameClock.hour-hh)*60);
@@ -1246,6 +1277,8 @@ function populateWorld(){
         SHOP_NAMES[def[0]][(ci+si)%SHOP_NAMES[def[0]].length];
       addNpc(name,def[3]+c.name,(b.x+b.w/2)*TILE,(b.y+b.h+0.85)*TILE,def[2],def[1],c);
     });
+    addNpc("Zelador"+(ci%2?"a":"")+" da Casa de Repouso","Casa de repouso de "+c.name,
+      c.restDoor.x*TILE,c.restDoor.y*TILE,"#8fd0a8","rest",c);
     /* moradores passeando na praça e nas ruas largas */
     for(var vi=0;vi<4;vi++){
       addNpc(pick(["Morador","Moradora","Viajante","Camponês","Camponesa","Menestrel"]),
@@ -1253,7 +1286,7 @@ function populateWorld(){
         pick(["#c94f42","#4a90d9","#4f9e57","#d9a441","#b48ae8"]),"villager",c);
     }
   });
-  addNpc("Mestra Lúcia","Caçadora aposentada · acampamento da planície",SPAWN.x+44,SPAWN.y-34,"#4f9e57","quest",null);
+  addNpc("Mestra Lúcia","Caçadora aposentada · acampamento da planície",206.4*TILE,113.9*TILE,"#4f9e57","quest",null);
   addNpc("Lenhador Bento","Pedra do Rei · vende machado para cortar árvores",180*TILE,110*TILE,"#5a7a3a","lumberjack",null);
   addNpc("Mineradora Cinza","Obsídia e enxofre · Cinza Alta",438*TILE,282*TILE,"#9a8a7a","miner",null);
   addNpc("Anciã do Véu","Véu Negro",38*TILE,204*TILE,"#6a5a8a","elder",null);
@@ -1516,6 +1549,13 @@ function damageMonster(m,raw,opts){
   if(questState.stage==="active"&&q&&q.target===m.type){questState.kills++;
     if(questState.kills>=q.need){questState.stage="ready";toast("📜 Missão completa!","Volte para "+q.giver+".");sfx("level")}
     updateQuest();}
+  if(player.cityQuests)player.cityQuests.forEach(function(cq){
+    if(cq.type==="kill"&&cq.target===m.type&&cq.progress<cq.need){
+      cq.progress++;
+      if(cq.progress>=cq.need){toast("📜 Missão completa!","Volte para "+cq.npcName+" em "+cq.cityName+".");sfx("level")}
+      updateQuest();
+    }
+  });
   if(m.boss){toast("👑 "+m.name+" derrotado!","Pegue o tesouro no baú e desça — ou volte pela escada.");
     if(dungeon&&m.zone===player.zone)dungeon.bossDead=true;}
   if(m.zone==="world")setTimeout(function(){if(!m.dead)return;
@@ -1577,9 +1617,10 @@ function damagePlayer(raw,from,poison){
   }
   if(player.hp<=0){player.hp=0;player.dead=true;burst(player.x,player.y,"#e05548",40,190);
     var lost=Math.min(player.gold,Math.round(player.gold*0.1));player.gold-=lost;
-    showDialog("Você caiu…","", "<p>"+(from?esc(from.name):"O mundo")+" venceu desta vez. Os monstros estão fortes — distribua pontos em Vitalidade/Defesa (tecla C), compre arma melhor na forja e leve poções nos slots."+(lost?" Você perdeu "+lost+" de ouro.":"")+"</p><p>Você acorda no ponto de spawn provisório.</p>",
+    showDialog("Você caiu…","", "<p>"+(from?esc(from.name):"O mundo")+" venceu desta vez."+(lost?" Você perdeu "+lost+" de ouro.":"")+"</p><p>Você acorda na casa de repouso de <b>"+esc(player.respawn.city)+"</b>.</p>",
       [{label:"Renascer",primary:true,fn:function(){player.dead=false;player.hp=player.maxHp;player.mp=player.maxMp;player.poisonT=0;
-        player.zone="world";dungeon=null;player.x=SPAWN.x;player.y=SPAWN.y;target=null;updateHUD();}}]);
+        player.zone="world";dungeon=null;player.x=player.respawn.x;player.y=player.respawn.y;target=null;
+        if(typeof snapCamera==="function")snapCamera();updateHUD();}}]);
   }
   updateHUD();
 }
@@ -1602,7 +1643,7 @@ function chopTree(){
   if(!player.hasAxe){
     floater(t.x,t.y-52,"🌳 árvore sólida!","#f0a08a");
     floater(player.x,player.y-40,"preciso de um machado 🪓","#ffe9a8");
-    toast("Árvore bloqueando o caminho","Compre um machado com o Lenhador Bento em Pedra do Rei ("+AXE_PRICE+" 🪙).");
+    toast("Árvore bloqueando o caminho","Você precisa de um machado para cortar.");
     beep(140,.12,"square",.05);return true;
   }
   var k=key(t.tx,t.ty);
@@ -1618,7 +1659,9 @@ function chopTree(){
   burst(t.x,t.y-16,"#4d9e57",34,170);burst(t.x,t.y,"#8a6248",18,120);
   player.treesChopped++;
   var wood=irnd(1,3);player.loot["Madeira"]=(player.loot["Madeira"]||0)+wood;
-  floater(t.x,t.y-58,"🌳 caiu! +"+wood+" Madeira","#a8e8b8",true);
+  player.loot["Tronco"]=(player.loot["Tronco"]||0)+1;
+  floater(t.x,t.y-58,"🌳 caiu! +"+wood+" Madeira · +1 Tronco","#a8e8b8",true);
+  if(typeof updateQuest==="function")updateQuest();
   floater(t.x,t.y-38,"cresce de volta em ~"+TREE_REGROW+"s","#cdbf9f");
   if(player.treesChopped===1)addChat(null,"Você derrubou sua primeira árvore. Ela cresce de volta em ~"+TREE_REGROW+" segundos — quem vier depois terá que cortar também.","sys");
   updateHUD();return true;
@@ -2109,17 +2152,19 @@ function dungeonChestReward(){
 }
 function triggerEruption(manual){
   eruptionCount++;
-  document.getElementById("eruptText").textContent=Math.min(eruptionCount,20)+"/20";
+  var et=document.getElementById("eruptText");
+  if(et)et.textContent=Math.min(eruptionCount,20)+"/20";
   var cx=VOLCANO.x*TILE,cy=(VOLCANO.y-8)*TILE;
-  for(var i=0;i<70;i++)particles.push({x:cx+rnd(-50,50),y:cy+rnd(-16,16),vx:rnd(-160,160),vy:rnd(-330,-90),
-    t:0,life:rnd(.8,2),color:pick(["#f06423","#ffd23e","#8a4a3a","#5e4a42"]),r:rnd(3,8),grav:260});
-  shake=Math.max(shake,player&&Math.hypot(player.x-cx,player.y-cy)<900?10:3);
-  beep(48,.9,"sawtooth",.1);
-  if(eruptionCount<20)toast("🌋 O vulcão entrou em erupção!","Erupção "+eruptionCount+" de 20. O símbolo roxo pulsa mais forte…");
-  else if(eruptionCount===20){toast("🔮 A vigésima erupção!","A passagem do símbolo roxo se abriu na encosta do vulcão!");
-    addChat(null,"Depois de 20 erupções, a passagem do símbolo roxo se abriu!","sys");}
-  if(player&&Math.hypot(player.x-cx,player.y-cy)<700)addHidden("sangue",1);
-  nextEruptionAt=timeNow+rnd(260,420);eruptionWarned=false;
+  var near=player&&Math.hypot(player.x-cx,player.y-cy)<1500;
+  if(near){
+    for(var i=0;i<70;i++)particles.push({x:cx+rnd(-50,50),y:cy+rnd(-16,16),vx:rnd(-160,160),vy:rnd(-330,-90),
+      t:0,life:rnd(.8,2),color:pick(["#f06423","#ffd23e","#8a4a3a","#5e4a42"]),r:rnd(3,8),grav:260});
+    shake=Math.max(shake,Math.hypot(player.x-cx,player.y-cy)<900?10:3);
+    beep(48,.9,"sawtooth",.1);
+    if(Math.hypot(player.x-cx,player.y-cy)<700)addHidden("sangue",1);
+  }
+  /* nada de aviso na tela: quem souber, soube vendo ou ouvindo de alguém */
+  if(!manual)scheduleEruption(false);
 }
 
 /* ================= DIÁLOGOS / PAINÉIS ================= */
@@ -2149,7 +2194,9 @@ document.getElementById("dlgBody").addEventListener("click",function(ev){
   else if(act==="buyAxe")buyAxe();
   else if(act==="sellLoot")sellLoot();
   else if(act==="assignSlot")assignSlot(parseInt(el.getAttribute("data-slot"),10),arg);
-  else if(act==="attrPlus")attrPlus(arg);
+  else if(act==="attrPlus")attrAdjust(arg,1);
+  else if(act==="attrMinus")attrAdjust(arg,-1);
+  else if(act==="attrConfirm")attrConfirm();
   else if(act==="openAttrs")openAttributes();
   else if(act==="openBag")openBag();
   else if(act==="openCraft")openCraft();
@@ -2161,7 +2208,6 @@ document.getElementById("dlgBody").addEventListener("click",function(ev){
   else if(act==="fusionToggle")toggleFusion(arg);
   else if(act==="equipRelic")equipRelic(arg);
   else if(act==="unequipRelic"){player.equippedRelic=null;player.relicTrial=null;recalcStats();openBag();updateHUD()}
-  else if(act==="resetAttrs")resetAttrs();
 });
 var currentSmith=null,currentMerchant=null,craftSel={type:"arma",mat:"comum"};
 
@@ -2322,9 +2368,12 @@ function buyItem(id,qty){
   toast(it.icon+" +"+qty+" "+it.name,"Coloque no slot 1, 2 ou 3 pelo ⚙ da barra ou pela mochila (I).");
   openMerchant(currentMerchant);buildHotbar();updateHUD();
 }
+var QUEST_MATS={"Tronco":1,"Minério Glacial":1,"Minério da Floresta":1,"Minério do Deserto":1,
+ "Recipiente de Obsidiana":1,"Recipiente com Lava":1};
 function sellLoot(){
   var total=0,names=Object.keys(player.loot);
-  names.forEach(function(n){total+=(LOOT_PRICES[n]||5)*(player.loot[n]||0);player.loot[n]=0});
+  names.forEach(function(n){if(QUEST_MATS[n])return;
+    total+=(LOOT_PRICES[n]||5)*(player.loot[n]||0);player.loot[n]=0});
   if(total<=0){toast("Nada para vender","Cace monstros e corte árvores para juntar materiais.");return}
   player.gold+=total;sfx("coin");toast("💰 Materiais vendidos","+"+total+" 🪙");
   if(currentMerchant)openMerchant(currentMerchant);updateHUD();
@@ -2343,7 +2392,7 @@ function openMerchant(npc){
       '<button class="btn smallBtn primary" data-act="buyItem" data-arg="'+id+'" data-qty="'+qty+'"'+(player.gold<priceWithDiscount(it.price*qty)?" disabled":"")+'>Comprar</button></div></div>';
   });
   html+=booksHtml();
-  var lootTotal=Object.keys(player.loot).reduce(function(s,n){return s+(LOOT_PRICES[n]||5)*(player.loot[n]||0)},0);
+  var lootTotal=Object.keys(player.loot).reduce(function(s,n){return QUEST_MATS[n]?s:s+(LOOT_PRICES[n]||5)*(player.loot[n]||0)},0);
   html+='<div class="shopSection">💰 Vender materiais</div><p>Madeira, peles, presas e loots de monstro valem <b>'+lootTotal+' 🪙</b> no total. (Ou guarde para forjar itens melhores!)</p>'+
     '<button class="btn" data-act="sellLoot">Vender tudo ('+lootTotal+' 🪙)</button>';
   showDialog(npc.name,npc.role,html,[{label:"Fechar"}]);
@@ -2351,26 +2400,58 @@ function openMerchant(npc){
 function buyAxe(){
   var price=priceWithDiscount(AXE_PRICE);
   if(player.hasAxe){toast("Você já tem machado","Aperte Espaço ou F encostado numa árvore para cortar.");return}
-  if(player.gold<price){toast("Ouro insuficiente","O machado custa "+price+" 🪙 e você tem "+player.gold+" 🪙. Faça a missão da Mestra Lúcia.");return}
+  if(player.gold<price){toast("Ouro insuficiente","O machado custa "+price+" 🪙 e você tem "+player.gold+" 🪙.");return}
   player.gold-=price;player.hasAxe=true;sfx("buy");
-  toast("🪓 Machado comprado!","Encoste numa árvore e aperte Espaço (ou F) 3 vezes. Ela cai, você passa — e ela cresce de volta depois.");
+  toast("🪓 Machado comprado!","Encoste numa árvore e aperte Espaço (ou F).");
   addChat(null,"Agora você tem um machado. Árvores da floresta não te seguram mais.","sys");
   closeDialog();updateHUD();
 }
 
-function attrPlus(id){
-  if(player.points<=0)return;
-  player.points--;player.attrs[id]=(player.attrs[id]||0)+1;recalcStats();sfx("buy");
-  openAttributes();updateHUD();
+/* ===== PONTOS DE ATRIBUTO =====
+   Valor com + e - na frente de cada atributo, sem duplicar em cima/embaixo
+   e sem a página pular: o clique só mexe nos números na tela (pendente).
+   Confirmar aplica de uma vez — aplicou, nunca mais tira. Ponto não usado
+   fica guardado para sempre. Não existe redistribuir. */
+var attrPending={};
+function attrPendingTotal(){
+  var t=0;Object.keys(attrPending).forEach(function(k){t+=attrPending[k]||0});return t;
 }
-function resetAttrs(){
-  var cost=60;
-  if(player.gold<cost){toast("Ouro insuficiente","Redistribuir custa "+cost+" 🪙.");return}
-  var base=CLASSES[player.cls].attrs,refund=0;
-  ATTRS.forEach(function(at){var b=base[at.id]||2;refund+=Math.max(0,(player.attrs[at.id]||0)-b);player.attrs[at.id]=b});
-  player.gold-=cost;player.points+=refund;recalcStats();
-  toast("🔄 Atributos redistribuídos",refund+" pontos de volta para distribuir.");
-  openAttributes();updateHUD();
+function attrAdjust(id,delta){
+  var cur=attrPending[id]||0;
+  if(delta>0&&attrPendingTotal()>=player.points)return;
+  if(delta<0&&cur<=0)return;
+  attrPending[id]=cur+delta;
+  if(!attrPending[id])delete attrPending[id];
+  sfx("buy");refreshAttrUI();
+}
+function attrConfirm(){
+  var total=attrPendingTotal();
+  if(total<=0)return;
+  Object.keys(attrPending).forEach(function(id){
+    player.attrs[id]=(player.attrs[id]||0)+attrPending[id];
+  });
+  player.points-=total;attrPending={};
+  recalcStats();sfx("level");
+  toast("📊 Pontos aplicados",total+" ponto(s) aplicados. Agora é para sempre.");
+  refreshAttrUI();updateHUD();
+}
+function refreshAttrUI(){
+  var left=player.points-attrPendingTotal();
+  var banner=document.getElementById("attrPointsLeft");
+  if(banner)banner.innerHTML=player.points>0?
+    "⬆️ Você tem <b>"+left+" pontos</b> para distribuir"+(attrPendingTotal()>0?" ("+attrPendingTotal()+" marcados, falta confirmar)":"")+".":
+    "Sem pontos sobrando. Cada nível dá <b>"+POINTS_PER_LEVEL+" pontos</b>. Ponto não usado fica guardado.";
+  ATTRS.forEach(function(at){
+    var v=document.getElementById("aval_"+at.id);
+    if(v)v.innerHTML=(player.attrs[at.id]||0)+((attrPending[at.id]||0)>0?
+      ' <span class="pend">+'+attrPending[at.id]+"</span>":"");
+    var plus=document.getElementById("aplus_"+at.id);
+    if(plus)plus.disabled=left<=0;
+    var minus=document.getElementById("aminus_"+at.id);
+    if(minus)minus.disabled=!(attrPending[at.id]>0);
+  });
+  var conf=document.getElementById("attrConfirmBtn");
+  if(conf)conf.disabled=attrPendingTotal()<=0;
 }
 function derivedHtml(){
   var d=player.derived;
@@ -2394,18 +2475,19 @@ function derivedHtml(){
 }
 function openAttributes(){
   if(!player)return;
-  var html='';
-  if(player.points>0)html+='<div class="pointsBanner">⬆️ Você tem <b>'+player.points+' pontos</b> para distribuir. Subir de nível não aumenta nada sozinho — quem decide a build é você. Builds extremas (tudo num atributo só) também funcionam!</div>';
-  else html+='<p>Sem pontos sobrando. Cada nível dá <b>'+POINTS_PER_LEVEL+' pontos</b> para distribuir onde quiser.</p>';
-  html+=derivedHtml();
-  html+='<div class="shopSection">📊 Atributos alocáveis</div>';
+  attrPending={}; /* abrir sem confirmar não aplica nada; os pontos ficam guardados */
+  var html='<div class="pointsBanner" id="attrPointsLeft"></div>';
+  html+='<div class="shopSection">📊 Atributos</div>';
   ATTRS.forEach(function(at){
     html+='<div class="attrRow"><div class="aico">'+at.icon+'</div><div class="amain">'+
       '<div class="aname">'+at.name+'</div><div class="adesc">'+at.desc+'</div></div>'+
-      '<div class="aval">'+(player.attrs[at.id]||0)+'</div>'+
-      '<button class="plusBtn" data-act="attrPlus" data-arg="'+at.id+'"'+(player.points<=0?" disabled":"")+' title="Colocar 1 ponto em '+at.name+'">+</button></div>';
+      '<button class="minusBtn" id="aminus_'+at.id+'" data-act="attrMinus" data-arg="'+at.id+'" disabled title="Tirar 1 ponto marcado de '+at.name+'">−</button>'+
+      '<div class="aval" id="aval_'+at.id+'">'+(player.attrs[at.id]||0)+'</div>'+
+      '<button class="plusBtn" id="aplus_'+at.id+'" data-act="attrPlus" data-arg="'+at.id+'"'+(player.points<=0?" disabled":"")+' title="Marcar 1 ponto em '+at.name+'">+</button></div>';
   });
-  html+='<button class="btn smallBtn" data-act="resetAttrs">🔄 Redistribuir pontos (60 🪙)</button>';
+  html+='<div id="attrConfirmRow"><button class="btn primary" id="attrConfirmBtn" data-act="attrConfirm" disabled>✔ Confirmar pontos</button>'+
+    '<span class="note">Aplicou, não tira nunca mais. Ponto não usado fica guardado.</span></div>';
+  html+=derivedHtml();
   /* sub-job */
   html+='<div class="shopSection">🧭 Sub-job</div>';
   if(player.subjob)html+='<p>'+SUBJOBS[player.subjob].icon+' <b>'+SUBJOBS[player.subjob].name+'</b> — '+SUBJOBS[player.subjob].desc+'</p>';
@@ -2437,6 +2519,7 @@ function openAttributes(){
       '</div></div></div>';
   });
   showDialog("📊 Atributos de "+player.name,CLASSES[player.cls].name+" · nível "+player.level,html,[{label:"Fechar"}]);
+  refreshAttrUI();
 }
 function toggleFusion(id){
   var i=player.fusions.indexOf(id);
@@ -2489,7 +2572,7 @@ function openBag(){
     :'<div class="itemRow"><div class="iico">✋</div><div class="imain"><div class="iname">Sem escudo</div>'+
     '<div class="idesc">Nada na mão esquerda. Compre um escudo na loja de armas de qualquer cidade.</div></div></div>';
   html+='<div class="itemRow'+(player.hasAxe?" equipped":"")+'"><div class="iico">🪓</div><div class="imain"><div class="iname">Machado'+(player.axePlus?" aprimorado +"+player.axePlus:"")+'</div>'+
-    '<div class="idesc">'+(player.hasAxe?"Corta árvores com Espaço/F encostado nelas. Árvores crescem de volta em ~"+TREE_REGROW+"s.":"Você não tem machado. O Lenhador Bento vende um em Pedra do Rei por "+AXE_PRICE+" 🪙.")+'</div></div></div>';
+    '<div class="idesc">'+(player.hasAxe?"Corta árvores com Espaço/F encostado nelas. Árvores crescem de volta em ~"+TREE_REGROW+"s.":"Você não tem machado.")+'</div></div></div>';
   html+='<div class="shopSection">👕 Seu outfit (visual muda peça a peça)</div>';
   ["helmet","chest","legs","boots"].forEach(function(slot){
     var a=armorById(player.equipment[slot]);
@@ -2788,17 +2871,17 @@ npcDialog=function(n){
   if(n.npcKind==="armorer"){
     showDialog(n.name,n.role,p("Armaduras, mantos, elmos, calças e botas. <b>Cada peça muda seu visual</b> — do bonezinho e camiseta até a armadura pesada completa."),
       [{label:"🛡️ Ver armaduras e roupas",primary:true,fn:function(){openArmorShop(n)}},
-       {label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},
+       missionButton(n),
        {label:"Fechar"}]);return}
   if(n.npcKind==="alchemist"){
     showDialog(n.name,n.role,p("Poções para os slots 1, 2 e 3 — e <b>livros de magia</b> que aumentam seus atributos para sempre."),
       [{label:"🧪 Poções e livros de magia",primary:true,fn:function(){openMerchant(n)}},
-       {label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},
+       missionButton(n),
        {label:"Fechar"}]);return}
   if(n.npcKind==="artifact"){
     showDialog(n.name,n.role,p("Artefatos de pirâmides, masmorras e caravanas distantes. E livros que ninguém mais vende."),
       [{label:"🏺 Ver artefatos e livros",primary:true,fn:function(){openArtifactShop(n)}},
-       {label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},
+       missionButton(n),
        {label:"Fechar"}]);return}
   _npcDialog(n);
 };
@@ -2807,9 +2890,17 @@ npcDialog=function(n){
 var MINE_NODES=[
  {x:352,y:256,mat:"Fragmento de Obsidiana",label:"Minério de obsidiana"},
  {x:448,y:252,mat:"Fragmento de Obsidiana",label:"Minério de obsidiana"},
+ {x:410,y:262,mat:"Fragmento de Obsidiana",label:"Minério de obsidiana"},
  {x:160,y:75,mat:"Osso Antigo",label:"Veio antigo na montanha"},
  {x:419,y:147,mat:"Ferrão de Escorpião",label:"Fóssil no deserto"},
- {x:83,y:61,mat:"Cinza Viva",label:"Cristal de gelo estranho"}
+ {x:83,y:61,mat:"Minério Glacial",label:"Veio de minério glacial"},
+ {x:150,y:40,mat:"Minério Glacial",label:"Veio de minério glacial"},
+ {x:250,y:45,mat:"Minério Glacial",label:"Veio de minério glacial"},
+ {x:104,y:150,mat:"Minério da Floresta",label:"Veio de minério da floresta"},
+ {x:150,y:180,mat:"Minério da Floresta",label:"Veio de minério da floresta"},
+ {x:190,y:140,mat:"Minério da Floresta",label:"Veio de minério da floresta"},
+ {x:340,y:170,mat:"Minério do Deserto",label:"Veio de minério do deserto"},
+ {x:365,y:215,mat:"Minério do Deserto",label:"Veio de minério do deserto"}
 ];
 var mineCooldown={};
 function nearestInteract(){
@@ -2838,10 +2929,20 @@ function nearestInteract(){
     var d=Math.hypot(mn.x*TILE-player.x,mn.y*TILE-player.y);
     if(d<bd){bd=d;best={kind:"mine",data:mn,x:mn.x*TILE,y:mn.y*TILE,label:"Minerar: "+mn.label}}
   });
+  if(player.loot["Recipiente de Obsidiana"]>0&&!(player.loot["Recipiente com Lava"]>0)){
+    var ptx=Math.floor(player.x/TILE),pty=Math.floor(player.y/TILE),lavaBest=null,lavaBd=76;
+    for(var ly=pty-2;ly<=pty+2;ly++)for(var lx=ptx-2;lx<=ptx+2;lx++){
+      if(biomeAt(lx,ly)!=="lava")continue;
+      var ld=Math.hypot(lx*TILE+16-player.x,ly*TILE+16-player.y);
+      if(ld<lavaBd){lavaBd=ld;lavaBest={x:lx*TILE+16,y:ly*TILE+16}}
+    }
+    if(lavaBest&&(!best||lavaBd<bd))
+      best={kind:"lava",x:lavaBest.x,y:lavaBest.y,label:"Coletar lava no recipiente"};
+  }
   var tree=nearestTree(68);
   if(tree&&(!best||Math.hypot(tree.x-player.x,tree.y-player.y)<bd)){
     best={kind:"tree",data:tree,x:tree.x,y:tree.y,
-      label:player.hasAxe?"Cortar árvore com o machado":"Árvore sólida — precisa de machado (Lenhador Bento, Pedra do Rei)"};
+      label:player.hasAxe?"Cortar árvore com o machado":"Árvore sólida — precisa de machado"};
   }
   return best;
 }
@@ -2860,22 +2961,28 @@ function doInteract(){
     if(!dungeon.bossDead){toast("🔒 Baú trancado","Derrote o chefe deste andar primeiro.");return}
     dungeon.chestTaken=true;dungeonChestReward();return}
   if(it.kind==="tree"){chopTree();return}
+  if(it.kind==="lava"){
+    player.loot["Recipiente de Obsidiana"]--;
+    player.loot["Recipiente com Lava"]=(player.loot["Recipiente com Lava"]||0)+1;
+    player.swing=0.26;sfx("potion");
+    burst(it.x,it.y-8,"#f06423",22,130);
+    floater(it.x,it.y-48,"🌋 Recipiente com Lava!","#ffb09a",true);
+    updateHUD();updateQuest();return;
+  }
   if(it.kind==="mine"){
     var mn=it.data,k=mn.x+","+mn.y;
     if(mineCooldown[k]&&timeNow<mineCooldown[k]){floater(it.x,it.y-40,"veio esgotado, volte depois","#cdbf9f");return}
-    mineCooldown[k]=timeNow+70;player.swing=0.26;sfx("chop");
+    mineCooldown[k]=timeNow+45;player.swing=0.26;sfx("chop");
     var qty=(player.equippedRelic==="rel_rocha"?2:1)+(Math.random()<0.3?1:0);
     player.loot[mn.mat]=(player.loot[mn.mat]||0)+qty;
     burst(it.x,it.y-10,"#c9d2dc",16,120);
-    floater(it.x,it.y-46,"⛏️ +"+qty+" "+mn.mat,"#a8d8f0",true);updateHUD();return;
+    floater(it.x,it.y-46,"⛏️ +"+qty+" "+mn.mat,"#a8d8f0",true);updateHUD();updateQuest();return;
   }
   if(it.kind==="dungeon"){var d=it.data;
     if(d.look==="symbol"&&eruptionCount<20){
-      showDialog(d.name,"Passagem selada","<p>Um símbolo roxo pequeno, gravado na encosta direita do vulcão. Ele pulsa como um coração, mas a pedra não se move.</p>"+
-        "<p><b>Trava das 20 erupções:</b> já foram <b>"+eruptionCount+" de 20</b>. A passagem só abre depois da vigésima erupção do vulcão.</p>"+
-        "<p>Dizem que lá dentro dorme uma relíquia de <b>grau SS</b>…</p>");return;
+      showDialog(d.name,"Passagem selada","<p>Um símbolo roxo pequeno, gravado na pedra. Ele pulsa como um coração, mas a pedra não se move.</p>");return;
     }
-    var intro=d.look==="symbol"?"Depois de 20 erupções, a pedra finalmente se abriu. O símbolo roxo brilha como uma porta.":
+    var intro=d.look==="symbol"?"A pedra finalmente se abriu. O símbolo roxo brilha como uma porta.":
       d.look==="bigrock"?"A grande rocha perto da área dos elfos de fogo não é só uma rocha: minerando a base, alguém revelou uma escada descendo para o escuro.":
       d.look==="pyramid"?"A entrada da grande pirâmide de Khem. Escaravelhos, esqueletos, múmias e guardiões de Anúbis esperam lá dentro.":
       d.id==="elfos"?"A <b>D10</b> dos elfos de fogo: cinco andares de elfos cada vez mais fortes, até o <b>Rei Elfo de Fogo</b> no fundo.":d.look==="abyss"?"Uma ruína esquecida no canto superior esquerdo do continente, sem marcação nenhuma no mapa. Uma escada desce… e continua descendo. São <b>50 andares</b> e já no <b>andar -1</b> os bichos são mais fortes que o chefe de qualquer outra masmorra.":
@@ -2906,32 +3013,191 @@ function doInteract(){
     var luckBonus=player.subjob==="pescador"?0.1:0;
     var roll=Math.random();
     addProf("pesca",3);
-    if(roll<0.06+luckBonus){showDialog("🌊 Algo enorme no mar","","<p>Uma sombra do tamanho de uma ilha passa sob o barco. Um olho antigo olha para você… e some. Era ele? O Rei dos Mares?</p><p>Você volta tremendo, com <b>150 de ouro</b> de peixes raros.</p>");
+    if(roll<0.06+luckBonus){showDialog("🎣 Pesca rara","","<p>Um peixe enorme morde a isca e quase vira o barco. Você volta com <b>150 de ouro</b> de peixes raros.</p>");
       player.gold+=150;addProf("exploracao",6);addHidden("olho",1)}
     else{var g=irnd(10,34)*(player.subjob==="pescador"?2:1);player.gold+=g;
-      showDialog("🎣 Pesca","","<p>Você navega um pouco, pesca em paz e vende o peixe por <b>"+g+" de ouro</b>. Navegar é só para pescar — quase sempre.</p>")}
+      showDialog("🎣 Pesca","","<p>Você navega um pouco, pesca em paz e vende o peixe por <b>"+g+" de ouro</b>.</p>")}
     beep(520,.2,"sine",.05);updateHUD();return}
   if(it.kind==="npc")npcDialog(it.data);
 }
 var RUMORS=[
- "Ouvi dizer que o cavaleiro pesado é 'defeituoso'… mas um velho ferreiro jura que, com defesa alta e escudo levantado, ele vira uma muralha que devolve o golpe. Conhecimento do sistema vale mais que força bruta.",
- "Relíquias dormem em masmorras secretas, sem marcação no mapa. Quem ouve rumor e procura com calma acha antes de quem só bate forte.",
- "Na floresta do oeste há uma caverna escondida. A mãe das aranhas guarda algo que não derrete.",
- "No pântano perto de Véu Negro, uma cripta. O Rei Afogado ainda usa a coroa.",
- "Perto dos elfos de fogo, uma grande rocha esconde uma escada. O anão ancestral não gosta de visitas.",
- "O símbolo roxo do vulcão só abre com 20 erupções. Grau SS, dizem. Perigoso até para quem acha.",
- "Um chefe único ronda o fundo do deserto, além do oásis. Outro, a parte negra da floresta. Cenário e chefe únicos recompensam quem explora.",
- "Forjar item variado rende mais que repetir o mesmo. E material raro na forja muda tudo: raridade, nome gravado, reputação.",
- "Atributo oculto não se compra: se cumpre condição. Cortar árvore, bloquear golpe, achar segredo… o corpo aprende.",
-  "Toda cidade agora tem loja de armas, armaduras, poções com livros de magia e comerciante de artefatos. E cada peça de armadura muda seu visual de verdade.",
- "A Masmorra Principal fica no canto superior esquerdo do continente: 50 andares, chefe a cada 10, e o andar -1 já é mais forte que chefe de masmorra comum. Ninguém voltou do -50.",
- "O vulcão é isolado por um rio. Dá para passar pela ponte cheia de elfos, ou pelos pontos roxos: mina do deserto sai no norte do vulcão, mina da praia sai no sul.",
- "A D10, na área do vulcão, é só de elfos de fogo: cinco andares até o Rei Elfo de Fogo.",
- "O Miguel Escoto, gerente regional de Pedra do Rei, solta um \u2018foi o que ela disse\u2019 do nada e ri sozinho. Todo mundo já acostumou.",
- "Khem, a cidade do Egito, tem pirâmides, esfinge e obeliscos. Escaravelho, múmia, chacal e guardião de Anúbis rondam as areias.",
- "Monstro não fica travado apanhando: ele telegrafa o golpe com um ! e revida. Saia do alcance na hora certa.",
- "Build extrema funciona: tudo em força, tudo em vitalidade, tudo em sorte. O sistema respeita quem se compromete."
+ "Dizem que quem trata bem o povo da cidade nunca fica sem ajuda.",
+ "O mapa só clareia por onde você anda. O resto é descoberta.",
+ "Build extrema funciona: tudo em força, tudo em vitalidade, tudo em sorte. O sistema respeita quem se compromete.",
+ "Monstro não fica travado apanhando: ele telegrafa o golpe com um ! e revida."
 ];
+
+/* ================= MISSÕES DOS NPCs DAS CIDADES + REPUTAÇÃO =================
+   NPC não puxa assunto nem entrega dica: missão só aparece quando o jogador
+   vai falar com ele e pergunta por trabalho. Matar bicho, coletar troncos,
+   minério de uma região específica (glacial não é o da floresta) e até lava
+   com recipiente especial. Tratar bem / ouvir a história completa cria
+   reputação com AQUELE NPC: pode render % maior de ouro/XP e até um item
+   diferente, que não se dá para qualquer um. */
+function npcKey(n){return n.name+"|"+(npcCity(n)?npcCity(n).name:"")}
+function npcCity(n){
+  if(n.city)return n.city;
+  return nearCity(Math.floor(n.x/TILE),Math.floor(n.y/TILE),34)||CITIES[4];
+}
+function repOf(n){return (player&&player.npcRep&&player.npcRep[npcKey(n)])||0}
+function addRep(n,delta){
+  if(!player.npcRep)player.npcRep={};
+  var k=npcKey(n);
+  player.npcRep[k]=clamp((player.npcRep[k]||0)+delta,-10,30);
+  return player.npcRep[k];
+}
+function hashStr(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h}
+var CITY_MOBS={
+ snow:["wolf","fox","penguin"],snowpoor:["fox","penguin","wolf"],
+ plain:["slime","boar","rat"],port:["crab","seagull","turtle"],
+ dark:["bat","spider","bandit"],jungle:["monkey","jaguar","snake"],
+ desert:["scorpion","jackal","hyena"],egypt:["scarab","jackal","skeleton"],
+ forge:["fireelf","ashbat","dwarf"],mine:["dwarf","fireelf","ashbat"]
+};
+var ORE_REGIONS=[
+ {mat:"Minério Glacial",where:"nas Terras da Neve"},
+ {mat:"Minério da Floresta",where:"na floresta"},
+ {mat:"Minério do Deserto",where:"no deserto"},
+ {mat:"Fragmento de Obsidiana",where:"nas Terras de Cinza"}
+];
+function makeCityMission(n){
+  var city=npcCity(n),idx=n.missionIdx||0;
+  var seed=hashStr(n.name+city.name)+idx*7;
+  var pools={
+    smith:["ore","lava","kill"],armorer:["kill","ore"],
+    alchemist:["lava","kill","ore"],artifact:["ore","lava","kill"],
+    lumberjack:["wood","kill"],miner:["ore","lava"],
+    king:["kill","ore","wood"],priest:["kill","wood"],
+    guard:["kill","kill","wood"],rest:["wood","kill"],
+    elder:["lava","ore"],quest:["kill"]
+  };
+  var pool=pools[n.npcKind]||["kill","wood","ore"];
+  var type=pool[seed%pool.length];
+  var hard=["snow","desert","egypt","forge","mine","dark","jungle"].indexOf(city.theme)>=0?1.6:1;
+  if(type==="kill"){
+    var mobs=CITY_MOBS[city.theme]||CITY_MOBS.plain;
+    var target=mobs[seed%mobs.length],need=5+(seed%4);
+    var mob=MOB_TYPES[target];
+    return {type:type,target:target,need:need,
+      title:"Caçada de "+city.name,
+      text:"Derrote <b>"+need+" "+mob.name+"</b> e volte aqui.",
+      xp:Math.round(mob.xp*need*0.55),gold:Math.round((40+mob.level*16)*hard)};
+  }
+  if(type==="wood"){
+    return {type:type,mat:"Tronco",need:20,
+      title:"Troncos para "+city.name,
+      text:"Colete <b>20 troncos de árvore</b> e me traga.",
+      xp:Math.round(190*hard),gold:Math.round(150*hard)};
+  }
+  if(type==="ore"){
+    var ore=ORE_REGIONS[seed%ORE_REGIONS.length];
+    return {type:type,mat:ore.mat,need:20,
+      title:ore.mat+" para "+city.name,
+      text:"Colete <b>20 "+ore.mat+"</b> "+ore.where+" e me traga. Minério de outra região não serve: cada terra tem o seu.",
+      xp:Math.round(320*hard),gold:Math.round(280*hard)};
+  }
+  return {type:"lava",mat:"Recipiente com Lava",need:1,
+    title:"Lava viva para "+city.name,
+    text:"Preciso de <b>lava de verdade</b>. Leve este <b>recipiente de obsidiana</b>, encha onde a lava corre e me traga cheio. Cuidado para não virar churrasco.",
+    xp:Math.round(520*hard),gold:Math.round(420*hard)};
+}
+function missionProgressText(q){
+  if(q.type==="kill")return q.progress+"/"+q.need+" "+MOB_TYPES[q.target].name;
+  return Math.min(player.loot[q.mat]||0,q.need)+"/"+q.need+" "+q.mat;
+}
+function missionReady(q){
+  if(q.type==="kill")return q.progress>=q.need;
+  return (player.loot[q.mat]||0)>=q.need;
+}
+function npcStory(n){
+  var city=npcCity(n);
+  var stories=[
+   "Nasci aqui em "+city.name+" e já vi de tudo: inverno que congela a fonte, festa que dura três dias e viajante que jura ter visto coisa que ninguém acredita. A gente aprende a não duvidar de ninguém de cara.",
+   "Meu pai dizia que cidade boa é a que cuida de quem chega cansado. É por isso que eu fico aqui, todo dia, faça chuva ou faça sol. Quem para para ouvir os outros, um dia é ouvido também.",
+   "Já tentei sair de "+city.name+" uma vez. Andei dois dias, dormi mal, voltei. Descobri que o meu lugar é aqui — mas admiro quem tem coragem de ir longe. Gente assim volta com história boa.",
+   "Tem dia que o trabalho pesa e ninguém repara. Aí aparece um viajante educado, pergunta como a gente está, e o dia muda. Parece pouco, mas não é."
+  ];
+  return stories[hashStr(n.name)%stories.length];
+}
+function acceptCityMission(n,m,extra){
+  var q={type:m.type,target:m.target||null,mat:m.mat||null,need:m.need,
+    title:m.title,xp:m.xp,gold:m.gold,progress:0,
+    npcKey:npcKey(n),npcName:n.name,cityName:npcCity(n).name};
+  player.cityQuests.push(q);
+  if(m.type==="lava")
+    player.loot["Recipiente de Obsidiana"]=(player.loot["Recipiente de Obsidiana"]||0)+1;
+  updateQuest();sfx("buy");
+  showDialog(n.name,n.role,"<p>"+(extra||"Combinado.")+"</p><p><b>"+m.title+"</b> — "+m.text+"</p>"+
+    "<p>Recompensa: <b>"+m.xp+" XP</b> e <b>"+m.gold+" de ouro</b>.</p>",
+    [{label:"Deixa comigo"}]);
+}
+function deliverCityMission(n,q){
+  if(q.type!=="kill")player.loot[q.mat]-=q.need;
+  player.cityQuests=player.cityQuests.filter(function(x){return x!==q});
+  n.missionIdx=(n.missionIdx||0)+1;
+  var rep=repOf(n);
+  var bonusPct=rep>0?Math.min(50,rep*5):0;
+  var xp=Math.round(q.xp*(1+bonusPct/100)),gold=Math.round(q.gold*(1+bonusPct/100));
+  gainXp(xp);player.gold+=gold;
+  var body="<p>Você conseguiu! Obrigado, "+esc(player.name)+".</p>";
+  if(bonusPct>0)body+="<p>Já que você foi atencioso comigo, vou caprichar: <b>+"+bonusPct+"%</b> na recompensa.</p>";
+  body+="<p>Recompensa: <b>"+xp+" XP</b> e <b>"+gold+" de ouro</b>.</p>";
+  if(rep>=6&&!player.repGift[npcKey(n)]){
+    player.repGift[npcKey(n)]=1;
+    var gift=pick(["elixir","antidoto","bomba"]);
+    player.inv[gift]=(player.inv[gift]||0)+1;
+    body+="<p>E toma isto também: <b>"+ITEMS[gift].icon+" "+ITEMS[gift].name+"</b>. Não dou para qualquer um — é para quem trata a gente bem.</p>";
+  }
+  addRep(n,1);
+  updateQuest();updateHUD();buildHotbar();sfx("level");
+  showDialog(n.name,n.role,body,[{label:"Obrigado!"}]);
+}
+function cityMissionDialog(n){
+  var p=function(t){return "<p>"+t+"</p>"};
+  var active=null;
+  player.cityQuests.forEach(function(q){if(q.npcKey===npcKey(n))active=q});
+  if(active){
+    var ready=missionReady(active);
+    showDialog(n.name,n.role,
+      p("<b>"+active.title+"</b> — "+missionProgressText(active)+".")+
+      (ready?p("Você trouxe tudo? Então me entrega aí."):p("Ainda falta. Sem pressa — mas sem esquecer de mim, hein.")),
+      ready?[{label:"Entregar missão",primary:true,fn:function(){deliverCityMission(n,active)}},
+             {label:"Agora não"}]
+           :[{label:"Estou cuidando disso"}]);
+    return;
+  }
+  var m=makeCityMission(n);
+  showDialog(n.name,n.role,
+    p("Trabalho? Tenho sim. Mas antes… quer ouvir a história completa? Pouca gente para para escutar."),
+    [{label:"Ouvir a história completa",primary:true,fn:function(){
+        addRep(n,3);
+        showDialog(n.name,n.role,p("“"+npcStory(n)+"”")+
+          p("Obrigado por escutar, "+esc(player.name)+". Agora o trabalho: <b>"+m.title+"</b> — "+m.text)+
+          p("Recompensa: <b>"+m.xp+" XP</b> e <b>"+m.gold+" de ouro</b>."),
+          [{label:"Aceitar missão",primary:true,fn:function(){
+              acceptCityMission(n,m,"Sabia que podia contar com você.")}},
+           {label:"Agora não"}]);
+      }},
+     {label:"Ir direto ao assunto",fn:function(){
+        showDialog(n.name,n.role,p("<b>"+m.title+"</b> — "+m.text)+
+          p("Recompensa: <b>"+m.xp+" XP</b> e <b>"+m.gold+" de ouro</b>."),
+          [{label:"Aceitar missão",primary:true,fn:function(){acceptCityMission(n,m)}},
+           {label:"Agora não"}]);
+      }},
+     {label:"Anda logo, sem enrolação",fn:function(){
+        addRep(n,-2);
+        showDialog(n.name,n.role,p("Tá bom, tá bom… <b>"+m.title+"</b> — "+m.text)+
+          p("Recompensa: <b>"+m.xp+" XP</b> e <b>"+m.gold+" de ouro</b>."),
+          [{label:"Aceitar missão",primary:true,fn:function(){
+              acceptCityMission(n,m,"Pronto. Vê se volta inteiro.")}},
+           {label:"Agora não"}]);
+      }},
+     {label:"Agora não"}]);
+}
+function missionButton(n){
+  return {label:"Tem algum trabalho para mim?",fn:function(){cityMissionDialog(n)}};
+}
+
 function npcDialog(n){
   var p=function(t){return "<p>"+t+"</p>"};
   if(n.npcKind==="quest"){
@@ -2945,37 +3211,49 @@ function npcDialog(n){
         updateQuest();updateHUD();sfx("level")}});
     }
     if(player.level>=3)buttons.push({label:player.subjob?"Trocar sub-job (100 🪙)":"Escolher sub-job",fn:openSubjobs});
-    buttons.push({label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}});
     buttons.push({label:"Fechar"});
     var body;
     if(questState.stage==="offer")body=p("Olá, "+esc(player.name)+". Tenho trabalho para você.")+(q.target?p("<b>"+q.title+"</b> — "+q.offer):p(q.offer));
-    else if(questState.stage==="active")body=p("<b>"+q.title+"</b>: "+questState.kills+"/"+q.need+" "+MOB_TYPES[q.target].name+". Continue, você consegue. Lembre: Espaço bate, 1/2/3 são seus itens.");
+    else if(questState.stage==="active")body=p("<b>"+q.title+"</b>: "+questState.kills+"/"+q.need+" "+MOB_TYPES[q.target].name+". Continue, você consegue.");
     else if(questState.stage==="ready")body=p(q.done)+p("Recompensa: <b>"+q.xp+" XP</b> e <b>"+q.gold+" de ouro</b>.");
     else body=p(q.offer);
     showDialog(n.name,n.role,body,buttons);return;
   }
+  if(n.npcKind==="rest"){
+    var rc=n.city,here=player.respawn&&player.respawn.city===rc.name;
+    showDialog(n.name,n.role,
+      p("Bem-vindo à <b>casa de repouso de "+rc.name+"</b>. Aqui você descansa, se cura e, se quiser, passa a acordar aqui quando cair lá fora.")+
+      (here?p("É aqui que você acorda hoje."):p("Hoje você acorda na casa de repouso de <b>"+esc(player.respawn.city)+"</b>.")),
+      [{label:here?"Descansar (curar tudo)":"Descansar e acordar aqui daqui em diante",primary:true,fn:function(){
+          player.respawn={x:rc.restDoor.x*TILE,y:rc.restDoor.y*TILE,city:rc.name};
+          player.hp=player.maxHp;player.mp=player.maxMp;player.poisonT=0;
+          burst(player.x,player.y,"#8fd0a8",30,125);updateHUD();beep(760,.3,"sine",.05);
+          toast("🛏️ Casa de repouso de "+rc.name,"Se você cair, acorda aqui.");}},
+       missionButton(n),
+       {label:"Fechar"}]);return}
   if(n.npcKind==="king"){showDialog(n.name,n.role,p("Bem-vindo a <b>"+n.city.name+"</b>, viajante.")+p(n.city.desc)+
-    p("Cada cidade deste reino tem seu rei, seu castelo e sua igreja dentro das muralhas. Nenhuma é o começo, nenhuma é o fim.")+
     (player.reputation>=50?p("Sua reputação chegou até aqui, "+esc(player.name)+". O reino fala de você."):p("")),
-    [{label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},{label:"Fechar"}]);return}
+    [missionButton(n),{label:"Fechar"}]);return}
   if(n.npcKind==="priest"){showDialog(n.name,n.role,p("Que a luz guarde seus passos. Descanse um pouco — suas feridas se fecham."),
     [{label:"Descansar (curar tudo)",primary:true,fn:function(){player.hp=player.maxHp;player.mp=player.maxMp;player.poisonT=0;
       burst(player.x,player.y,"#f6dd9a",28,125);updateHUD();beep(760,.3,"sine",.05)}},
-     {label:"Redistribuir atributos (60 🪙)",fn:function(){openAttributes()}},
+     missionButton(n),
      {label:"Fechar"}]);return}
-  if(n.npcKind==="guard"){showDialog(n.name,n.role,p("Portão de <b>"+n.city.name+"</b>. Dentro das muralhas você está seguro — monstros ficam nas áreas de caça, longe das cidades."),
-    [{label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},{label:"Fechar"}]);return}
+  if(n.npcKind==="guard"){showDialog(n.name,n.role,p("Portão de <b>"+n.city.name+"</b>. Dentro das muralhas você está seguro."),
+    [missionButton(n),{label:"Fechar"}]);return}
   if(n.npcKind==="smith"){
     showDialog(n.name,n.role,p("Procurando arma de verdade? Aqui a gente <b>vende armas e escudos</b>, com preço na etiqueta — nada de reforço +2, +4. E se trouxer materiais, você mesmo forja a sua, com nome e tudo."),
       [{label:"⚔️ Ver armas e escudos",primary:true,fn:function(){openWeaponShop(n)}},
        {label:"🔨 Criar item na forja",fn:function(){currentSmith=n;openCraft()}},
+       missionButton(n),
        {label:"Fechar"}]);return}
   if(n.npcKind==="lumberjack"){
     var price=priceWithDiscount(AXE_PRICE);
     showDialog(n.name,n.role,
-      p("A floresta é uma só, gigante, e as árvores são <b>sólidas</b>: ninguém atravessa sem cortar. Com um <b>machado</b>, você derruba a árvore (Espaço ou F, 3 machadadas) e passa onde quiser."),
+      p("Árvore é <b>sólida</b>: ninguém atravessa sem cortar. Com um <b>machado</b>, você derruba a árvore e passa onde quiser."),
       [player.hasAxe?{label:"Você já tem machado 🪓",disabled:true}:{label:"🪓 Comprar machado ("+price+" 🪙)",primary:true,fn:buyAxe},
        {label:"Vender madeira e materiais",fn:function(){currentMerchant=null;sellLoot()}},
+       missionButton(n),
        {label:"Fechar"}]);
     if(player.hasAxe&&player.treesChopped>=3&&!axeQuestDone){
       axeQuestDone=true;player.gold+=90;
@@ -2985,19 +3263,19 @@ function npcDialog(n){
   if(n.npcKind==="merchant"){
     showDialog(n.name,n.role,p("Poções, flechas, bombas, pão… tudo para os seus slots 1, 2 e 3. Também compro madeira e loot de monstro."),
       [{label:"🧪 Ver itens",primary:true,fn:function(){openMerchant(n)}},
-       {label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},
+       missionButton(n),
        {label:"Fechar"}]);return}
-  if(n.npcKind==="miner"){showDialog(n.name,n.role,p("A gente minera obsidiana e enxofre aqui em Cinza Alta. O portão de pessoas é o da <b>direita</b> — a lava entra pela esquerda, passa por baixo da cidade e sai embaixo. Não tente entrar nadando nela."),
-    [{label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},{label:"Fechar"}]);return}
+  if(n.npcKind==="miner"){showDialog(n.name,n.role,p("A gente minera obsidiana e enxofre aqui em Cinza Alta."),
+    [missionButton(n),{label:"Fechar"}]);return}
   if(n.npcKind==="elder"){showDialog(n.name,n.role,p("Véu Negro fica fora da floresta negra, mas a floresta não fica fora de nós…"),
-    [{label:"Ouvir um rumor",fn:function(){showDialog(n.name,n.role,p("“"+pick(RUMORS)+"”"))}},{label:"Fechar"}]);return}
+    [missionButton(n),{label:"Fechar"}]);return}
   if(n.npcKind==="humor"){
     var lines={
      "Miguel Escoto":["Eu sou o melhor gerente regional deste reino. Sem dúvidas. Pergunta para qualquer um. Não pergunta, não. — Foi o que ela disse! kkkkk","Hoje declarei falência dos monstros. Eu só gritei 'FALÊNCIA!' e eles continuaram me atacando. Estranho.","Um herói de verdade sabe quando recuar. Eu recuo sempre. É estratégia."],
      "Dwayne Beterraba":["Fatos: ursos, beterrabas e monstros. Nesta ordem de perigo. Eu cultivo os três.","Identidade não é brincadeira, aventureiro. Milhões de famílias sofrem todo ano. Dito isso: quer comprar uma beterraba?"],
      "Jaime Halperto":["*olha para a câmera por três segundos, sem falar nada*","O Miguel tentou vender poção para um slime hoje. O slime comprou. Eu não sei como."],
-     "Pâmela Abelha":["Eu desenho os mapas das masmorras. O do canto superior esquerdo eu fiz de propósito bem escondido.","Se o Jaime olhar para a câmera de novo, eu ganho a aposta."],
-     "Jake Peralton":["Legal, legal, legal, legal. Sem dúvidas, sem dúvidas. Título da sua missão: 'O Herói que Desceu a D10'.","Eu já resolvi o caso: o culpado é o bicho. Sempre é o bicho."],
+     "Pâmela Abelha":["Eu desenho mapas. Os meus são os mais bonitos da cidade, todo mundo sabe.","Se o Jaime olhar para a câmera de novo, eu ganho a aposta."],
+     "Jake Peralton":["Legal, legal, legal, legal. Sem dúvidas, sem dúvidas. Título da sua missão: 'O Herói que Chegou na Cidade'.","Eu já resolvi o caso: o culpado é o bicho. Sempre é o bicho."],
      "Capitão Holtman":["Estou radiante por dentro. Isto é o meu rosto radiante.","A ordem neste esquadrão — digo, nesta cidade — será mantida."],
      "Rosa Diazina":["Eu não falo sobre meus sentimentos. Eu falo sobre facas. Tenho muitas.","Se um monstro me olhar torto, ele se arrepende. Uma vez."],
      "Terry Iogurte":["O Terry ama iogurte. E ama a família. E ama não morrer para elfo de fogo.","Esses músculos são para abraçar, não para brigar. Mas também servem para brigar."],
@@ -3005,8 +3283,9 @@ function npcDialog(n){
      "Stanley Pretzel":["Hoje é o dia do pretzel? Não? Então me deixa em paz.","Eu já vi de tudo neste reino. Nada mais me impressiona. Exceto pretzel."]};
     var ls=lines[n.name]||["Olá, viajante."];
     showDialog(n.name,n.role,p("“"+pick(ls)+"”"),
-      [{label:"Ouvir outra",fn:function(){npcDialog(n)}},{label:"Fechar"}]);return}
-  showDialog(n.name,n.role,p("Olá, viajante."));
+      [{label:"Ouvir outra",fn:function(){npcDialog(n)}},missionButton(n),{label:"Fechar"}]);return}
+  showDialog(n.name,n.role,p("Olá, viajante."),
+    [missionButton(n),{label:"Fechar"}]);
 }
 
 /* ================= CHAT / TOAST / HUD / BARRA DE ITENS ================= */
@@ -3062,8 +3341,8 @@ function npcGreeting(n){
    armorer:"Oi, tudo bem? Armadura boa salva vida — aperta F e olha o estoque. Procurando algo específico?",
    alchemist:"Oi! Tudo bem? Poção, livro de magia, tenho de tudo — aperta F. Sentindo algum efeito estranho?",
    artifact:"Oi, viajante. Tudo bem? Artefato raro não aparece todo dia. Quer ver o que chegou?",
-   quest:"Oi, "+player.name+"! Tudo bem? Tenho missão para quem tem coragem. Quer ouvir ou já veio entregar alguma?",
-   lumberjack:"Oi! Tudo bem? Precisa de machado para abrir caminho na floresta? Aperta F. Ou veio só pelo papo?",
+   quest:"Oi, "+player.name+"! Tudo bem?",
+   lumberjack:"Oi! Tudo bem? Veio pelo papo ou por negócio? Aperta F.",
    miner:"Oi. Tudo bem? Obsidiana e enxofre, é o que sai daqui. Você minera ou só está de passagem?",
    elder:"Chegue mais perto, criança. Tudo bem? O Véu guarda coisas que nem todo mundo deve saber… O que você busca?",
    secret:"Você voltou. Tudo bem? Poucos param para me ouvir. Quer saber do segredo ou só passar?",
@@ -3096,10 +3375,16 @@ function npcReply(n,text){
     st.stage="chat";st.turns=0;
     return "Até logo, "+player.name+". Cuidado lá fora — e volta quando quiser conversar.";
   }
-  if(has("obrigad","valeu"))return "Por nada! É para isso que estou aqui. Precisa de mais alguma coisa?";
+  if(has("obrigad","valeu","por favor")){
+    if(!st.repCd||timeNow>st.repCd){st.repCd=timeNow+60;addRep(n,1)}
+    return "Por nada! Gente educada é sempre bem-vinda aqui. Precisa de mais alguma coisa?";
+  }
+  if(has("cala a boca","idiota","burro","cala-te")){
+    if(!st.repCd||timeNow>st.repCd){st.repCd=timeNow+60;addRep(n,-2)}
+    return "Olha o respeito, viajante. Aqui a gente trata bem quem trata bem a gente.";
+  }
   if(has("missão","missao","quest","trabalho","tarefa")){
-    if(n.npcKind==="quest")return "Missão é comigo mesmo: aperta F aqui do meu lado que eu te passo o serviço e a recompensa. Topa encarar bicho forte?";
-    return "Trabalho de verdade quem passa é a Mestra Lúcia, no acampamento da planície. Aqui eu só ajudo com o que sei. Quer uma dica do caminho?";
+    return "Trabalho eu tenho sim. Aperta F aqui do meu lado e me pergunta direito que eu te passo o serviço.";
   }
   if(has("loja","comprar","vende","preço","preco","machado","arma","armadura","poção","pocao")){
     if(["smith","armorer","alchemist","artifact","merchant","lumberjack"].indexOf(n.npcKind)>=0)
@@ -3111,8 +3396,8 @@ function npcReply(n,text){
   }
   if(has("cidade","onde","lugar","mapa","caminho")){
     var city=n.city?n.city.name:null;
-    return city?("Você está em "+city+". "+(n.city.desc||"")+" Quer saber de outra cidade?"):
-      "Sacramento é gigante: neve no norte, floresta no centro, deserto e Egito a leste, vulcão isolado por um rio a sudeste. Para onde você está indo?";
+    return city?("Você está em "+city+". "+(n.city.desc||"")):
+      "Sacramento é gigante. O mapa só clareia por onde você anda — o resto você descobre no caminho.";
   }
   if(has("nome","quem é você","quem e voce","seu nome")){
     return "Eu sou "+n.name+" — "+n.role+". E você, "+player.name+", veio de onde?";
@@ -3120,11 +3405,11 @@ function npcReply(n,text){
   if(has("segredo","escondido","tesouro")){
     if(n.secret){st.stage="secretOffer";
       return "Segredo? Talvez eu tenha um… só para você. Quer ouvir?";}
-    return "Segredo eu não conto nem sob tortura. Mas dizem que há entradas escondidas que não aparecem no minimapa… Você já achou alguma?";
+    return "Segredo eu não conto nem sob tortura.";
   }
   if(has("sim","quero","pode","claro","aham","beleza","topo")){
     var yes={
-     quest:"Então aperta F e pega a missão. Sem medo: poção no slot 1 e alvo marcado no clique.",
+     quest:"Então aperta F e pega a missão.",
      smith:"Boa! Aperta F que a forja abre. Espada boa muda a caçada inteira.",
      king:"Muito bem. Um reino precisa de gente corajosa. Sirva bem e será lembrado.",
      priest:"Que a luz te acompanhe, então. Volte quando precisar de conselho."
@@ -3177,10 +3462,20 @@ function toast(title,sub){
   toastTimer=setTimeout(function(){toastEl.classList.remove("show")},3200);
 }
 function updateQuest(){
-  var q=QUESTS[questState.index],el=document.getElementById("questText");
-  if(questState.stage==="offer")el.innerHTML=q.target?"Fale com <b>"+q.giver+"</b> no acampamento da planície.":"Explore o mundo — a história continua.";
-  else if(questState.stage==="active")el.innerHTML="<b>"+q.title+"</b>: derrote "+MOB_TYPES[q.target].name+" — "+questState.kills+"/"+q.need;
-  else if(questState.stage==="ready")el.innerHTML="<b>"+q.title+"</b> completa! Volte para "+q.giver+".";
+  var panel=document.getElementById("questPanel"),el=document.getElementById("questText");
+  if(!panel||!el)return;
+  var lines=[];
+  var q=QUESTS[questState.index];
+  if(q&&questState.stage==="active")
+    lines.push("<b>"+q.title+"</b>: "+questState.kills+"/"+q.need+" "+MOB_TYPES[q.target].name);
+  else if(q&&questState.stage==="ready")
+    lines.push("<b>"+q.title+"</b>: completa — volte para "+q.giver+".");
+  if(player&&player.cityQuests)player.cityQuests.forEach(function(cq){
+    lines.push("<b>"+cq.title+"</b>: "+missionProgressText(cq)+
+      (missionReady(cq)?" — entregue para "+cq.npcName+" ("+cq.cityName+")":""));
+  });
+  panel.classList.toggle("hidden",!lines.length);
+  el.innerHTML=lines.join("<br>");
 }
 function updateHUD(){
   if(!player)return;
@@ -3276,10 +3571,8 @@ function update(dt){
     bots.forEach(function(b){b.walk+=dt*4});
     return;
   }
-  /* erupções raras do vulcão (trava do símbolo roxo: 20) */
-  if(!eruptionWarned&&timeNow>nextEruptionAt-12){eruptionWarned=true;
-    toast("🌋 O vulcão está roncando…","Uma erupção vem aí. Erupções até agora: "+eruptionCount+"/20.");beep(60,.6,"sawtooth",.07)}
-  if(timeNow>=nextEruptionAt)triggerEruption(false);
+  /* erupção raríssima (~1x por mês do jogo, sem aviso na tela) */
+  if(totalGameDays()>=nextEruptionDay)triggerEruption(false);
 
   /* ---------- jogador ---------- */
   var d=player.derived;
@@ -3393,6 +3686,7 @@ function update(dt){
   camera.x+=((clamp(player.x-VW/2,0,Math.max(0,maxX)))-camera.x)*Math.min(1,dt*7);
   camera.y+=((clamp(player.y-VH/2,0,Math.max(0,maxY)))-camera.y)*Math.min(1,dt*7);
   if(shake>0){camera.x+=rnd(-shake,shake);camera.y+=rnd(-shake,shake)}
+  revealMap();
   var region=dungeon?dungeon.def.name+" · andar -"+dungeon.floor+"/"+dungeon.maxFloor:(inCity?inCity.name:BIOME_NAMES[biomeAt(Math.floor(player.x/TILE),Math.floor(player.y/TILE))]||"");
   if(region&&region!==regionNow){regionNow=region;document.getElementById("regionLabel").textContent=region;
     if(started&&!dialogOpen)toast(region,inCity?inCity.desc:"");}
@@ -3667,7 +3961,7 @@ function rawHeight(tx,ty){
     case "volcano":return volcanoH(tx,ty)+(n-0.5)*0.7;
     case "lava":return inEllipse(tx,ty,VOLCANO.x,VOLCANO.y,37,27)?volcanoH(tx,ty)-0.12:0.52;
     case "canyon":return -5.6+n*1.1;
-    case "mountain":return 5.2+n*4.6+n2*3.4;
+    case "mountain":return 6.2+n2*4.8+n*1.1; /* maciço inteiriço, relevo amplo */
     case "plaza":return 0.85;
     case "bridge":return (ty>=91&&ty<=96)?1.7:1.05;
   }
@@ -4044,7 +4338,7 @@ function buildCities(scene){
   });
   var lamps=instMesh(sph,R3.lampMat,L.lampGlobe,false);
   /* placas flutuantes das lojas e praças vivas */
-  var SHOP_ICON={weaponshop:"⚔️",armory:"🛡️",potion:"🧪",artifact:"🏺",church:"⛪",castle:"👑"};
+  var SHOP_ICON={weaponshop:"⚔️",armory:"🛡️",potion:"🧪",artifact:"🏺",church:"⛪",castle:"👑",resthouse:"🛏️"};
   buildings.forEach(function(b){
     if(!SHOP_ICON[b.type])return;
     var sp=textSprite(SHOP_ICON[b.type],1.55,"#f0d48a");
@@ -4107,7 +4401,7 @@ function buildTrees(scene){
   var tyEnd=Math.min(TH,st.ty+28);
   for(var ty=st.ty;ty<tyEnd;ty++)for(var tx=0;tx<TW;tx++){
     var kind=treeAt(tx,ty);if(!kind)continue;
-    var h=sampleH(tx+0.5,ty+0.5),seed=hash(tx*13,ty*17),s=0.85+seed*0.75;
+    var h=sampleH(tx+0.5,ty+0.5),seed=hash(tx*13,ty*17),s=(kind==="cactus"?0.85:0.66)+seed*0.5;
     var x=tx+0.5+(hash(tx,ty*3)-0.5)*0.4,z=ty+0.5+(hash(tx*5,ty)-0.5)*0.4;
     var reg={kind:kind,x:x,z:z,h:h,s:s,tx:tx,ty:ty,idx:{}};
     R3.treeReg[key(tx,ty)]=reg;
@@ -4120,9 +4414,9 @@ function buildTrees(scene){
     }else if(kind==="pine"){
       var pc=seed>0.72?"#7fa8a0":seed>0.4?"#2e5e46":"#356b4e";
       add("trunk",{x:x,y:h-0.15,z:z,sx:0.36*s,sy:1.6*s,sz:0.36*s,color:"#5e4028"});
-      add("pine",{x:x,y:h+0.75*s,z:z,sx:2.15*s,sy:1.9*s,sz:2.15*s,ry:seed*3,color:pc});
-      add("pine2",{x:x,y:h+1.85*s,z:z,sx:1.65*s,sy:1.7*s,sz:1.65*s,ry:seed*5,color:pc});
-      add("pine3",{x:x,y:h+2.85*s,z:z,sx:1.1*s,sy:1.6*s,sz:1.1*s,ry:seed*7,
+      add("pine",{x:x,y:h+0.75*s,z:z,sx:1.7*s,sy:1.7*s,sz:1.7*s,ry:seed*3,color:pc});
+      add("pine2",{x:x,y:h+1.7*s,z:z,sx:1.3*s,sy:1.5*s,sz:1.3*s,ry:seed*5,color:pc});
+      add("pine3",{x:x,y:h+2.6*s,z:z,sx:0.88*s,sy:1.4*s,sz:0.88*s,ry:seed*7,
         color:seed>0.72?"#eef3f7":pc});
     }else if(kind==="palm"){
       add("trunk",{x:x,y:h-0.1,z:z,rz:0.2,sx:0.32*s,sy:3.2*s,sz:0.32*s,color:"#8a6a48"});
@@ -4142,9 +4436,9 @@ function buildTrees(scene){
       add("trunk",{x:x,y:h-0.15,z:z,rz:(seed-0.5)*0.1,sx:0.46*s,sy:2.0*s,sz:0.46*s,color:"#5e4028"});
       add("branch",{x:x+0.3*s,y:h+1.55*s,z:z,rz:-0.7,sx:0.2*s,sy:1.15*s,sz:0.2*s,color:"#5e4028"});
       /* copa em camadas de esferas macias: nada de cubo de folhas */
-      add("canopy",{x:x,y:h+2.6*s,z:z,sx:2.7*s,sy:2.35*s,sz:2.7*s,ry:seed*3,color:c1});
-      add("canopy2",{x:x+0.75*s,y:h+3.15*s,z:z+0.35*s,sx:1.8*s,sy:1.6*s,sz:1.8*s,ry:seed*5,color:c2});
-      add("canopy3",{x:x-0.8*s,y:h+2.25*s,z:z-0.3*s,sx:1.6*s,sy:1.45*s,sz:1.6*s,ry:seed*7,color:c2});
+      add("canopy",{x:x,y:h+2.35*s,z:z,sx:2.05*s,sy:1.8*s,sz:2.05*s,ry:seed*3,color:c1});
+      add("canopy2",{x:x+0.6*s,y:h+2.85*s,z:z+0.28*s,sx:1.35*s,sy:1.2*s,sz:1.35*s,ry:seed*5,color:c2});
+      add("canopy3",{x:x-0.62*s,y:h+2.05*s,z:z-0.24*s,sx:1.2*s,sy:1.1*s,sz:1.2*s,ry:seed*7,color:c2});
     }
   }
   st.ty=tyEnd;
@@ -4281,13 +4575,19 @@ function buildProps(scene){
   });
   /* pedras, picos, grama e flores */
   var rocks=[],peaks=[],grass=[],flowers=[];
+  /* montanhas inteiriças e grandonas: um pico por maciço, contáveis,
+     longe das passagens (as divisórias continuam fechando as regiões) */
+  [[30,91,17,15],[108,91,20,17],[212,91,19,16],[312,91,20,17],[402,91,18,15],[454,91,13,12],
+   [34,52,16,15],[330,20,22,16],[452,66,15,14],[205,68,19,14],[168,77,20,13],
+   [458,196,16,17],[330,112,21,13],[28,150,15,15],[24,232,14,13],[150,292,20,14]
+  ].forEach(function(pk){
+    peaks.push({x:pk[0]+0.5,y:sampleH(pk[0]+0.5,pk[1]+0.5)-2.5,z:pk[1]+0.5,
+      sx:pk[2],sy:pk[3],sz:pk[2]*0.82,ry:hash(pk[0],pk[1])*3,
+      color:pk[1]<96?"#dfe8ee":"#7d8894"});
+  });
   for(var ty=0;ty<TH;ty++)for(var tx=0;tx<TW;tx++){
     var b=biomeAt(tx,ty),seed=hash(tx*17+5,ty*23+9);
-    if(b==="mountain"&&seed<0.16)
-      peaks.push({x:tx+0.5,y:sampleH(tx+0.5,ty+0.5)-1.2,z:ty+0.5,
-        sx:rnd(3.4,5.6),sy:rnd(4.5,8),sz:rnd(3.4,5.6),ry:seed*3,
-        color:seed<0.035?"#dfe8ee":"#7d8894"});
-    else if((b==="ash"||b==="desert"||b==="canyon"||b==="volcano"||b==="snow")&&seed<0.075)
+    if((b==="ash"||b==="desert"||b==="canyon"||b==="volcano"||b==="snow")&&seed<0.075)
       rocks.push({x:tx+0.5,y:sampleH(tx+0.5,ty+0.5)-0.15,z:ty+0.5,
         sx:rnd(0.5,1.5),sy:rnd(0.4,1.1),sz:rnd(0.5,1.5),ry:seed*6,
         color:b==="ash"||b==="volcano"?"#4e3c34":b==="desert"?"#c9a86a":"#8a929c"});
@@ -4327,7 +4627,7 @@ function buildProps(scene){
   });
   /* acampamento do spawn provisório: tenda + fogueira */
   var camp=new THREE.Group();
-  var sx=SPAWN.x/TILE-2.9,sz=SPAWN.y/TILE,h0=sampleH(sx,sz);
+  var sx=205-2.9,sz=115,h0=sampleH(sx,sz); /* acampamento da planície */
   var tent=new THREE.Mesh(prismGeo(),mat("#8a6248",{flat:true}));
   tent.scale.set(3.4,2.3,3.0);tent.position.set(sx,h0,sz);tent.castShadow=true;
   camp.add(tent);
@@ -8214,8 +8514,7 @@ function render(){
     npcs.forEach(function(n){
       var rig=syncEntity(n,npcRig,focus,dt);
       if(!rig)return;
-      if(rig.questMark)rig.mark.visible=
-        questState.stage==="offer"||questState.stage==="ready";
+      if(rig.questMark)rig.mark.visible=false; /* sem marcador: missão é falando com o NPC */
       var d=Math.hypot(n.x/TILE-focus.x,n.y/TILE-focus.z);
       if(started&&d<34)
         setLabel(n.x/TILE,groundY(n)+2.62,n.y/TILE,esc(n.name),
@@ -8323,7 +8622,7 @@ function render(){
     if(n===2){
       var pts=Object.values(pointers);
       var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-      if(pinchD>0)R3.camDistT=clamp(R3.camDistT*pinchD/Math.max(d,1),9,42);
+      if(pinchD>0){R3.camDistT=clamp(R3.camDistT*pinchD/Math.max(d,1),9,42);updateZoomLabel()}
       pinchD=d;dragDist+=Math.abs(dx)+Math.abs(dy);return;
     }
     if(n!==1)return;
@@ -8344,7 +8643,7 @@ function render(){
   canvas.addEventListener("pointercancel",function(ev){delete pointers[ev.pointerId]});
   canvas.addEventListener("wheel",function(ev){
     ev.preventDefault();
-    R3.camDistT=clamp(R3.camDistT*(ev.deltaY>0?1.13:0.885),9,42);
+    R3.camDistT=clamp(R3.camDistT*(ev.deltaY>0?1.13:0.885),9,42);updateZoomLabel();
   },{passive:false});
   canvas.addEventListener("contextmenu",function(ev){ev.preventDefault()});
   var _hoverT=0;
@@ -8414,11 +8713,42 @@ function render(){
 
 /* ================= MINIMAPA (continua 2D, sem marcar masmorras) ================= */
 var miniBase=document.createElement("canvas");miniBase.width=TW;miniBase.height=TH;
+/* mapa inexplorado: tudo preto; só clareia por onde o jogador anda */
+var explored=new Uint8Array(TW*TH),exploredCanvas=document.createElement("canvas");
+exploredCanvas.width=TW;exploredCanvas.height=TH;
+var _lastRevealTile="";
+function revealMap(){
+  if(!player||dungeon)return;
+  var ptx=Math.floor(player.x/TILE),pty=Math.floor(player.y/TILE);
+  var tk=ptx+","+pty;
+  if(tk===_lastRevealTile)return;
+  _lastRevealTile=tk;
+  var g=exploredCanvas.getContext("2d"),R=13; /* raio pequeno: clareia aos pouquinhos */
+  for(var y=pty-R;y<=pty+R;y++)for(var x=ptx-R;x<=ptx+R;x++){
+    if(x<0||y<0||x>=TW||y>=TH)continue;
+    if(Math.hypot(x-ptx,y-pty)>R)continue;
+    var i=y*TW+x;
+    if(explored[i])continue;
+    explored[i]=1;
+    g.drawImage(miniBase,x,y,1,1,x,y,1,1);
+  }
+}
+function tileExplored(px,py){
+  var tx=Math.floor(px/TILE),ty=Math.floor(py/TILE);
+  return tx>=0&&ty>=0&&tx<TW&&ty<TH&&!!explored[ty*TW+tx];
+}
 function buildMinimap(){var g=miniBase.getContext("2d");
   for(var y=0;y<TH;y++)for(var x=0;x<TW;x++){g.fillStyle=TILE_COLORS[biomeAt(x,y)]||"#69a854";g.fillRect(x,y,1,1)}
   CITIES.forEach(function(c){g.fillStyle="#f0d48a";g.fillRect(c.x-2,c.y-2,5,5);
     g.strokeStyle="#241a05";g.strokeRect(c.x-2.5,c.y-2.5,5,5)});}
+function zoomPercent(){return Math.round(18/Math.max(R3.camDistT,1)*100)}
+function updateZoomLabel(){
+  var el=document.getElementById("zoomLabel");if(!el)return;
+  var t="🔍 "+zoomPercent()+"%";
+  if(el.textContent!==t)el.textContent=t;
+}
 function drawMinimap(){
+  updateZoomLabel();
   if(!started||!player)return;
   var w=mini.width,h=mini.height;
   if(dungeon){mctx.fillStyle="#17110d";mctx.fillRect(0,0,w,h);
@@ -8428,14 +8758,17 @@ function drawMinimap(){
     mctx.fillText("andar -"+dungeon.floor+" / "+dungeon.maxFloor,w/2,h/2+24);
     mctx.fillStyle="#ffe9a8";mctx.beginPath();
     mctx.arc(player.x/TILE/dungeon.w*w,player.y/TILE/dungeon.h*h,6,0,7);mctx.fill();return}
-  mctx.drawImage(miniBase,0,0,w,h);
+  mctx.fillStyle="#000";mctx.fillRect(0,0,w,h);
+  mctx.drawImage(adjustMode?miniBase:exploredCanvas,0,0,w,h);
   if(player.derived&&player.derived.perception>=8){
     monsters.forEach(function(m){if(m.dead||m.zone!=="world")return;
       if(Math.hypot(m.x-player.x,m.y-player.y)>1500)return;
+      if(!adjustMode&&!tileExplored(m.x,m.y))return;
       mctx.fillStyle=m.boss?"#ffd23e":"rgba(255,110,90,.85)";mctx.beginPath();
       mctx.arc(m.x/TILE/TW*w,m.y/TILE/TH*h,m.boss?4.4:2.6,0,7);mctx.fill()});
   }
-  bots.forEach(function(b){mctx.fillStyle="#8fd0a8";mctx.beginPath();
+  bots.forEach(function(b){if(!adjustMode&&!tileExplored(b.x,b.y))return;
+    mctx.fillStyle="#8fd0a8";mctx.beginPath();
     mctx.arc(b.x/TILE/TW*w,b.y/TILE/TH*h,3.4,0,7);mctx.fill()});
   if(adjustMode){mctx.font="20px sans-serif";mctx.textAlign="center";
     mctx.fillText("📍",SPAWN.x/TILE/TW*w,SPAWN.y/TILE/TH*h)}
@@ -8494,21 +8827,13 @@ document.getElementById("btnSound").onclick=function(){soundOn=!soundOn;
   this.textContent=soundOn?"🔊":"🔇";this.classList.toggle("on",!soundOn)};
 document.getElementById("btnHelp").onclick=function(){
   showDialog("Como jogar","Básico e claro",
-  "<p><b>WASD/setas</b> ou clique no chão para andar — o movimento segue a <b>câmera 3D</b>: <b>arraste</b> a tela para girar, <b>roda do mouse ou pinça</b> para zoom, <b>Q/E</b> também gira. No celular, joystick anda e arrastar olha em volta. <b>Shift</b> corre (gasta stamina). <b>Espaço</b> = bater no monstro mais perto — e, encostado numa árvore com machado, <b>derruba a árvore</b>. <b>F</b> conversa e interage.</p>"+
-  "<p><b>Teclas 1, 2 e 3</b> são <b>slots de itens configuráveis</b>: padrão <b>1 = poção</b>, <b>2 = defender com escudo</b>, <b>3 = flecha fraca de longe</b>. Troque o item de cada slot pelo <b>⚙</b> na barra ou pela mochila (<b>I</b>). Compre flechas, bombas e poções com mercadores.</p>"+
-  "<p><b>Árvores são sólidas</b> e bloqueiam a floresta. Compre um <b>machado</b> com o Lenhador Bento em Pedra do Rei, corte e passe onde quiser. A árvore <b>cresce de volta</b> em ~"+TREE_REGROW+"s.</p>"+
-  "<p><b>Subir de nível</b> dá <b>"+POINTS_PER_LEVEL+" pontos de atributo</b> (tecla <b>C</b>) — força, agilidade, velocidade, vitalidade, defesa, precisão, crítico, regeneração, inteligência, espírito, sorte, resistência, fôlego, técnica, persistência, compostura, indomável, dignidade, percepção e coragem. Nada aumenta sozinho: a build é sua, até extrema.</p>"+
-  "<p>A <b>forja vende armas e escudos</b> com preço (ferreiros Tomás e Brasa) e você pode <b>criar seu item</b> com materiais, raridade, nome e sua assinatura. <b>Proficiências</b> sobem pelo uso e podem <b>fundir</b> em técnicas combinadas. No nível 3 escolha um <b>sub-job</b>.</p>"+
-  "<p><b>Relíquias únicas</b> (graus D a SS) dormem em masmorras secretas sem marcação no mapa e com chefes únicos. Ouça <b>rumores</b> dos NPCs. O <b>símbolo roxo</b> só abre depois de <b>20 erupções</b>.</p>"+
-  "<p><b>Masmorras</b> têm <b>5 andares para baixo</b> (-1 a -5), cada vez mais difíceis, com chefe e baú no fundo. A <b>Masmorra Principal</b>, no canto superior esquerdo do continente, tem <b>50 andares</b> e já começa mais forte que chefe de masmorra comum, chefe a cada 10 e um final praticamente impossível. Escadas descem e sobem em cada andar.</p>"+
-  "<p><b>Cidades bem maiores</b>, com praça, ruas largas, igreja, castelo e lojas de <b>armas, armaduras, poções (+livros de magia) e artefatos (+livros)</b> em todas. No deserto fica <b>Khem, a cidade do Egito</b>, com pirâmides, esfinge e obeliscos.</p>"+
-  "<p>Você começa <b>clean</b>: bonezinho, camiseta, calça e tênis (mago: chapéu pontudo, manto simples e varinha; arqueiro: roupa simples e arco). <b>Cada peça equipada muda seu visual 3D</b> — elmo, peitoral/manto, calça, botas, espada/cajado/arco e escudo (sem escudo, nada na mão; escudinho pequeno, escudão grande).</p>"+
-  "<p>Monstro <b>revida mesmo apanhando</b>: ele telegrafa com <b>!</b> e brilho antes de bater — saia do alcance para evitar. Bicho fraco rende <b>muito menos XP</b>; bicho mais forte rende bônus.</p>"+
-  "<p><b>Clique num bicho</b> para marcar o alvo estilo Tibia: você persegue e ataca de perto ou de longe até ele cair. Andar com WASD cancela a perseguição. A câmera <b>revela seu personagem</b> quando uma árvore entra na frente.</p>"+
-  "<p>🛡️ <b>Cidade é área de proteção:</b> monstro nenhum entra nas muralhas. Se um bicho estiver te perseguindo e você entrar na cidade, ele desiste, volta para a base dele e se cura — e de dentro da cidade você também não ataca. Ao redor das cidades o mato foi desmatado para você enxergar as muralhas.</p>"+
-  "<p>O mundo é dividido em <b>áreas com loading</b> (estilo Legend of Legaia): trocar de região, passar a <b>ponte do fogo</b>, usar <b>ponto roxo</b> ou entrar numa <b>masmorra</b> carrega a nova área e descarrega a anterior, para diminuir o lag.</p>"+
-  "<p>O <b>vulcão é isolado por um rio</b>: ponte cheia de elfos de fogo (caminho difícil), mina do deserto que sai no norte do vulcão, ou mina da praia que sai no sul. A <b>D10</b> é a masmorra dos elfos de fogo, 5 andares até o Rei Elfo. Toda masmorra simples tem 5 andares de família cada vez mais forte até o líder; a <b>Principal</b>, no canto superior esquerdo, já começa no -1 mais forte que chefe comum.</p>"+
-  "<p>Os monstros estão <b>fortes</b>: use escudo, poção, flecha de longe e distribua pontos. Use 🛠️ para teleportar e definir o spawn onde quiser — nenhuma cidade é a inicial nem a final.</p>");};
+  "<p><b>WASD/setas</b> ou clique no chão para andar — o movimento segue a <b>câmera 3D</b>: <b>arraste</b> a tela para girar, <b>roda do mouse ou pinça</b> para zoom (a % aparece pequenininha embaixo do minimapa), <b>Q/E</b> também gira. <b>Shift</b> corre (gasta stamina). <b>Espaço</b> = bater no monstro mais perto. <b>F</b> conversa e interage.</p>"+
+  "<p><b>Teclas 1, 2 e 3</b> são <b>slots de itens configuráveis</b>: padrão <b>1 = poção</b>, <b>2 = defender com escudo</b>, <b>3 = flecha fraca de longe</b>. Troque o item de cada slot pelo <b>⚙</b> na barra ou pela mochila (<b>I</b>).</p>"+
+  "<p><b>Clique num bicho</b> para marcar o alvo: você persegue e ataca de perto ou de longe até ele cair. Andar com WASD cancela a perseguição.</p>"+
+  "<p><b>Subir de nível</b> dá <b>"+POINTS_PER_LEVEL+" pontos de atributo</b> (tecla <b>C</b>). Marque com + e − do lado de cada atributo e aperte <b>Confirmar</b>: aplicou, não tira nunca mais. Ponto não usado fica guardado.</p>"+
+  "<p>O <b>mapa começa todo preto</b> e só clareia por onde você anda. O que tem no mundo, você descobre jogando.</p>"+
+  "<p>🛡️ <b>Cidade é área de proteção:</b> monstro nenhum entra nas muralhas. Toda cidade tem uma <b>casa de repouso</b>: descansando nela, é lá que você acorda quando cair.</p>"+
+  "<p>NPC não puxa assunto: se quiser trabalho, chegue perto, aperte <b>F</b> e pergunte. E trate bem as pessoas — quem é atencioso costuma ser lembrado.</p>");};
 function snapCamera(){
   if(typeof R3==="undefined"||!R3.camPos||!player)return;
   R3.camPos.set(player.x/TILE,groundY(player)+11,player.y/TILE+15);
@@ -8519,10 +8844,11 @@ document.getElementById("btnAdjust").onclick=function(){
   document.getElementById("adjustPanel").classList.toggle("hidden",!adjustMode);
   if(adjustMode)toast("🛠️ Modo ajuste","Clique no mundo ou no minimapa para teleportar. Monstros não te atacam aqui.");};
 document.getElementById("btnCloseAdjust").onclick=function(){document.getElementById("btnAdjust").click()};
-document.getElementById("btnSetSpawn").onclick=function(){SPAWN={x:player.x,y:player.y};
-  toast("📍 Spawn definido aqui","tile "+Math.floor(player.x/TILE)+", "+Math.floor(player.y/TILE)+". Provisório: mude quando quiser.");};
+document.getElementById("btnSetSpawn").onclick=function(){
+  player.respawn={x:player.x,y:player.y,city:"ponto de ajuste"};
+  toast("📍 Respawn definido aqui","tile "+Math.floor(player.x/TILE)+", "+Math.floor(player.y/TILE)+".");};
 document.getElementById("btnGoSpawn").onclick=function(){player.zone="world";dungeon=null;
-  player.x=SPAWN.x;player.y=SPAWN.y;snapCamera()};
+  player.x=player.respawn.x;player.y=player.respawn.y;snapCamera()};
 document.getElementById("btnErupt").onclick=function(){triggerEruption(true)};
 document.getElementById("btnGiveAxe").onclick=function(){player.hasAxe=true;toast("🪓 Machado dado","Espaço/F encostado numa árvore para cortar.");updateHUD()};
 document.getElementById("btnLevelUp").onclick=function(){gainXp(player.xpNext)};
@@ -9246,6 +9572,8 @@ function enterWorld(){
   player.fusions=[];player.fusionsKnown=[];player.subjob=null;
   player.relicsOwned=[];player.equippedRelic=null;player.relicAttuned={};player.relicTrial=null;
   player.reputation=0;player.lastCraftType=null;
+  player.cityQuests=[];player.npcRep={};player.repGift={};
+  player.respawn={x:CITIES[4].restDoor.x*TILE,y:CITIES[4].restDoor.y*TILE,city:CITIES[4].name};
   player.atkCd=0;player.swing=0;player.flash=0;player.defendT=0;player.elixirT=0;
   player.kx=0;player.ky=0;player.knockT=0;player.fallT=0;
   player.breadT=0;player.poisonT=0;player.peso=0;player.contraT=0;player.persistCd=0;
@@ -9259,14 +9587,15 @@ function enterWorld(){
   buildHotbar();updateQuest();updateHUD();
   camera.x=player.x-VW/2;camera.y=player.y-VH/2;
   player.faceAngle=Math.PI;player.velX=0;player.velY=0;
-  if(typeof R3!=="undefined"){R3.camYaw=0;R3.camPitch=0.5;
-    R3.camDistT=document.body.classList.contains("touch")?15.5:18;R3.camDist=R3.camDistT;
+  if(typeof R3!=="undefined"){R3.camYaw=0;R3.camPitch=0.66;
+    /* entra com a câmera bem afastada: dá para ver boa parte da cidade */
+    R3.camDistT=document.body.classList.contains("touch")?28:30;R3.camDist=R3.camDistT;
+    updateZoomLabel();
     if(R3.camPos)R3.camPos.set(player.x/TILE,groundY(player)+10.5,player.y/TILE+15.5);
     if(R3.camLook)R3.camLook.set(player.x/TILE,groundY(player)+1.55,player.y/TILE);
     resize3D();}
   addChat(null,"Bem-vindo a Sacramento, "+name+" ("+RACES[charLook.race].name+", "+heightLabel(charLook.height)+")! O chat é para conversar com NPCs de perto — e com outros jogadores quando o online chegar.","sys");
-  addChat(null,"Dica: chegue perto de um NPC e diga oi no chat — ele conversa com você. A Mestra Lúcia, aqui no acampamento, tem missão (tecla F).","sys");
-  toast("Bem-vindo, "+name+"!","Espaço bate · 1 poção · 2 defender · 3 flecha fraca · Fale com a Mestra Lúcia ❗");
+  toast("Bem-vindo a Porto das Marés, "+name+"!","WASD anda · Espaço bate · F interage · roda do mouse dá zoom");
   beep(660,.2,"sine",.06);Net.send("join",{name:name,cls:selectedClass});
 }
 document.getElementById("enterBtn").onclick=enterWorld;
