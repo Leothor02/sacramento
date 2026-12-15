@@ -3,23 +3,20 @@ SACRAMENTO — SITE DO JOGO
 Passo a passo para colocar no ar (GitHub + Cloudflare + Supabase)
 ============================================================
 
-Este pacote tem 3 arquivos:
+Este pacote tem 4 arquivos:
 
 1) index.html ......... a página inicial do site do jogo
-                        (apresentação + botão Jogar + área onde
-                        o jogo roda embutido / em tela cheia)
-2) README.txt ......... este passo a passo
-3) supabase-jogo.sql .. o banco de dados inicial (contas e
+                        (só o nome Sacramento, o resuminho sem
+                        spoiler e o botão Jogar)
+2) jogo.html .......... o jogo em si (o botão Jogar abre ele
+                        direto, em outra tela)
+3) README.txt ......... este passo a passo
+4) supabase-jogo.sql .. o banco de dados inicial (contas e
                         personagens), para usar no Supabase depois
 
-IMPORTANTE SOBRE O JOGO EM SI:
-A página inicial procura um arquivo chamado jogo.html na mesma
-pasta dela. É esse arquivo que é o jogo. Quando a gente fechar
-a versão do jogo para o site, é só colocar o jogo.html junto do
-index.html no repositório, do mesmo jeito que você vai subir o
-index.html. Enquanto o jogo.html não estiver lá, a página abre
-normal, mas a área do jogo mostra erro ao clicar em
-"Carregar o jogo". Isso é esperado nesta etapa.
+IMPORTANTE: suba o index.html e o jogo.html juntos, na mesma
+pasta do repositório. Sem o jogo.html ao lado, o botão Jogar
+não encontra o jogo.
 
 ------------------------------------------------------------
 PARTE 1 — CRIAR O REPOSITÓRIO NO GITHUB
@@ -61,12 +58,12 @@ PARTE 2 — SUBIR OS ARQUIVOS NO GITHUB (SEM PROGRAMA NENHUM)
    e depois em "Upload files".
 2. Vai abrir uma área escrito "Drag files here to add them to
    your repository" (arraste os arquivos aqui).
-3. Abra a pasta jogo-site no seu computador, selecione os
-   arquivos index.html, README.txt e supabase-jogo.sql e
-   arraste os três para dentro dessa área.
+3. Abra a pasta do pacote no seu computador, selecione os
+   4 arquivos (index.html, jogo.html, README.txt e
+   supabase-jogo.sql) e arraste todos para dentro dessa área.
    (Também dá para clicar em "choose your files" e escolher
    os arquivos na janela que abre.)
-4. Espere os três nomes aparecerem na lista da tela.
+4. Espere os 4 nomes aparecerem na lista da tela.
 5. Role a página até embaixo. Em "Commit changes", no primeiro
    campo, escreva:
       Site inicial do jogo
@@ -103,7 +100,7 @@ toda atualização no GitHub republica o site sozinha.
       sacramento
    e clique em "Begin setup" (começar a configuração)
 8. Na tela de configuração:
-   - "Project name": sacramento
+   - "Project name": sacramento-jogo  (sacramento sozinho ja e de uma loja de roupas)
    - "Production branch": main
    - "Framework preset": deixe "None" (nenhum)
    - "Build command": deixe VAZIO (não escreva nada)
@@ -112,7 +109,7 @@ toda atualização no GitHub republica o site sozinha.
 9. Clique em "Save and Deploy" (salvar e publicar)
 10. Espere 1 ou 2 minutos. A Cloudflare vai mostrar um endereço
     parecido com:
-        sacramento.pages.dev
+        sacramento-jogo.pages.dev
     Esse é o endereço do site do jogo. Abre ele e confere:
     a página inicial tem que aparecer com o botão Jogar.
 
@@ -120,11 +117,11 @@ Daí em diante é automático: subiu arquivo novo no GitHub
 (Parte 2), a Cloudflare republica o site sozinha. Não precisa
 entrar na Cloudflare de novo para atualizar.
 
-E o domínio bonito (tipo reinosemnome.com.br)?
+E o domínio bonito (tipo sacramentojogo.com.br)?
 - O endereço .pages.dev já funciona de graça para sempre.
 - Se um dia quiser um domínio próprio, compra no Registro.br
   (mais ou menos R$ 40 por ano) e liga aqui na Cloudflare em
-  Workers & Pages > sacramento > Custom domains.
+  Workers & Pages > sacramento-jogo > Custom domains.
   Isso é opcional e pode ficar para depois, quando o jogo
   estiver redondo.
 
@@ -188,15 +185,16 @@ RESUMO DA ÓPERA
 ------------------------------------------------------------
 
 1. GitHub: criar o repositório sacramento e subir os
-   3 arquivos (index.html, README.txt, supabase-jogo.sql)
+   4 arquivos (index.html, jogo.html, README.txt,
+   supabase-jogo.sql)
 2. Cloudflare: Workers & Pages > Create > Pages >
    Connect to Git > escolher sacramento > Deploy
-3. Site no ar em sacramento.pages.dev
+3. Site no ar em sacramento-jogo.pages.dev
 4. Depois, quando o jogo for online: criar o projeto no
    Supabase e rodar o supabase-jogo.sql no SQL Editor
-5. Quando a versão do jogo para o site estiver fechada:
-   subir o jogo.html junto do index.html, e o botão Jogar
-   passa a abrir o jogo dentro da página
+5. O botão Jogar abre o jogo.html direto, em outra tela.
+   Para atualizar o jogo depois, é só subir o jogo.html novo
+   por cima do antigo (e o index.html novo, quando mudar)
 
 Qualquer tela que aparecer diferente do descrito aqui, me manda
 uma foto/print da tela que eu te digo exatamente onde clicar.
