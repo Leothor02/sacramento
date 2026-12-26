@@ -4,25 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sacramento — MMORPG</title>
-<meta name="description" content="Sacramento: um MMO de exploração com diversas cidades, cada uma com suas peculiaridades, áreas de caça e criaturas que vocês vão se espantar da força de cada uma.">
+<meta name="description" content="Crie seu herói em Porto das Marés. Explore doze cidades, desvende passagens subterrâneas e forje sua primeira arma.">
+<meta name="theme-color" content="#0a2232">
+<link rel="icon" href="data:,">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#1d2a44 0%,#0b0f16 60%);color:#e8ecf3;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
-main{max-width:720px}
-h1{font-size:clamp(44px,9vw,84px);letter-spacing:.5px}
-h1 span{color:#f0a832}
-p{margin:22px auto 36px;font-size:clamp(16px,2.4vw,20px);line-height:1.55;color:#b9c2d4;max-width:600px}
-a.jogar{display:inline-block;background:linear-gradient(180deg,#f5b544,#dd8a1d);color:#1a1206;font-weight:800;font-size:22px;text-decoration:none;padding:18px 64px;border-radius:999px;box-shadow:0 8px 32px rgba(240,168,50,.35)}
-a.jogar:hover{filter:brightness(1.08)}
-small{display:block;margin-top:18px;color:#8b96ab}
+body{color:#fff3d5;font-family:Georgia,'Times New Roman',serif;background:#0a2232;min-height:100vh;min-height:100svh;display:grid;align-items:center;position:relative;isolation:isolate}
+body::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#04111fc9,rgba(4,21,33,.7) 26%,transparent 67%),linear-gradient(0deg,#01131dc9,transparent 30%),url(horizonte.png) 65% center/cover}
+main{margin:6vh 0 8vh 6vw;width:max-content;max-width:87vw;text-align:center;text-shadow:0 2px 14px #0009}
+.rose{display:flex;align-items:center;justify-content:center;gap:14px;color:#f4d28b}
+.rose::before,.rose::after{content:"";width:23%;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+.rose::after{transform:rotate(180deg)}
+h1{font-size:clamp(2.8rem,6.65vw,8rem);font-weight:400;line-height:1.13;font-variant:small-caps;letter-spacing:.035em}
+h1::first-letter{font-size:1.15em}
+p{margin:19px auto 36px;font:clamp(1rem,1.35vw,1.4rem)/1.6 Georgia,serif;max-width:23em;text-wrap:balance;color:#fff9e9}
+a.jogar{display:inline-flex;align-items:center;justify-content:space-between;min-width:216px;text-shadow:0 1px #fff5;text-decoration:none;color:#2d1a11;letter-spacing:.21em;text-indent:.21em;text-transform:uppercase;font-size:1.09rem;font-weight:700;padding:17px 22px;background:linear-gradient(#ffe6a9,#dea552);border:1px solid #ffe8ae;outline:1px solid #643e24;outline-offset:-5px;box-shadow:0 6px 27px #0007;transition:filter .2s}
+.jogar::before,.jogar::after{content:"";width:6px;height:6px;transform:rotate(45deg);background:#694221}
+.jogar:hover{filter:brightness(1.12)}
+.jogar:focus-visible{outline:3px solid white;outline-offset:5px}
+@media(max-aspect-ratio:1/1){
+ body{align-items:end}
+ body::before{background:linear-gradient(0deg,#04121efc 0%,#041725e8 18%,transparent 65%),url(horizonte.png) 86% 0/cover}
+ main{margin:30vh auto 7vh;max-width:94vw}
+ h1{font-size:11.7vw}
+ .rose svg{width:40px;height:40px}
+ p{margin:10px auto 22px;max-width:90%}
+}
 </style>
 </head>
 <body>
 <main>
-<h1>Sacra<span>mento</span></h1>
-<p>Um MMO de exploração com diversas cidades, cada uma com suas peculiaridades, áreas de caça e criaturas que vocês vão se espantar da força de cada uma.</p>
-<a class="jogar" href="jogo.html">▶ Jogar</a>
-<small>Melhor jogado no computador, em tela cheia.</small>
+<div class="rose" aria-hidden="true">
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor">
+<circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="22" stroke-dasharray="1 4.76"/>
+<path d="M32 2 37 27 62 32 37 37 32 62 27 37 2 32 27 27Z" fill="#112538"/>
+<path d="M32 2V32L27 27ZM62 32H32L37 27ZM32 62V32L37 37ZM2 32H32L27 37Z" fill="currentColor"/>
+<path d="M25 18 16 16 18 25M39 18 48 16 46 25M25 46 16 48 18 39M39 46 48 48 46 39"/>
+</svg>
+</div>
+<h1>Sacramento</h1>
+<p>Em Porto das Marés, sua jornada começa de mãos vazias. Doze cidades guardam os segredos do seu caminho.</p>
+<a class="jogar" href="jogo.html">Jogar</a>
 </main>
 </body>
 </html>

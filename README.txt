@@ -3,7 +3,7 @@ SACRAMENTO — SITE DO JOGO
 Passo a passo para colocar no ar (GitHub + Cloudflare + Supabase)
 ============================================================
 
-Este pacote tem 4 arquivos:
+Este pacote tem 5 arquivos:
 
 1) index.html ......... a página inicial do site do jogo
                         (só o nome Sacramento, o resuminho sem
@@ -14,7 +14,9 @@ Este pacote tem 4 arquivos:
 4) supabase-jogo.sql .. o banco de dados inicial (contas e
                         personagens), para usar no Supabase depois
 
-IMPORTANTE: suba o index.html e o jogo.html juntos, na mesma
+5) horizonte.png ...... a ilustração da abertura e da criação de personagem
+
+Mantenha index.html, jogo.html e horizonte.png juntos na mesma
 pasta do repositório. Sem o jogo.html ao lado, o botão Jogar
 não encontra o jogo.
 
@@ -59,7 +61,7 @@ PARTE 2 — SUBIR OS ARQUIVOS NO GITHUB (SEM PROGRAMA NENHUM)
 2. Vai abrir uma área escrito "Drag files here to add them to
    your repository" (arraste os arquivos aqui).
 3. Abra a pasta do pacote no seu computador, selecione os
-   4 arquivos (index.html, jogo.html, README.txt e
+   5 arquivos (index.html, jogo.html, horizonte.png, README.txt e
    supabase-jogo.sql) e arraste todos para dentro dessa área.
    (Também dá para clicar em "choose your files" e escolher
    os arquivos na janela que abre.)
@@ -185,7 +187,7 @@ RESUMO DA ÓPERA
 ------------------------------------------------------------
 
 1. GitHub: criar o repositório sacramento e subir os
-   4 arquivos (index.html, jogo.html, README.txt,
+   5 arquivos (index.html, jogo.html, horizonte.png, README.txt,
    supabase-jogo.sql)
 2. Cloudflare: Workers & Pages > Create > Pages >
    Connect to Git > escolher sacramento > Deploy
