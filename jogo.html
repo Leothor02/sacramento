@@ -7143,6 +7143,40 @@ var CAIXALTA=CITIES.filter(function(c){return c.name==="Caixalta"})[0];
    acima (c.guild), não mais no lote fixo do retângulo antigo */
 function buildingAt(tx,ty){for(var i=0;i<buildings.length;i++){var b=buildings[i];
   if(tx>=b.x&&tx<b.x+b.w&&ty>=b.y&&ty<b.y+b.h)return b}return null}
+// A borda do lago é um cais baixo, sem acesso ao caminho de ronda.
+function royalQuay(c,tx,ty){
+  if(c!==PEDRA)return false;
+  var x=(tx+.5-229)/15,y=(ty+.5-118)/10;
+  return x*x+y*y<=1.22;
+}
+// A malha e a ronda partem dos mesmos ladrilhos sólidos, inclusive nos
+// contornos assimétricos que ultrapassam a caixa nominal da cidade.
+function townWallCells(c){
+  if(c.wallCells)return c.wallCells;
+  var cells=[];
+  var x0=Math.floor(c.x-c.w/2)-8,x1=Math.ceil(c.x+c.w/2)+8;
+  var y0=Math.floor(c.y-c.h/2)-8,y1=Math.ceil(c.y+c.h/2)+8;
+  for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){
+    if(cityAt(tx,ty)!==c||!isWall(tx,ty))continue;
+    cells.push({tx:tx,ty:ty,quay:royalQuay(c,tx,ty)});
+  }
+  return c.wallCells=cells;
+}
+// Árvores ornamentais dos quintais. O canteiro ocupa um ladrilho inteiro
+// e usa a mesma lista para desenho e colisão, longe de portas e escadas.
+var kingGardens;
+function royalGardens(){
+  if(kingGardens)return kingGardens;
+  var beds=[];
+  buildings.forEach(function(b){
+    if(b.city!==PEDRA||b.type!=="emptyhouse")return;
+    var x=b.x+(hash(b.x,b.y)>.25?6:-1),y=b.y+1;
+    if(cityAt(x,y)!==PEDRA||isWall(x,y)||buildingAt(x,y)||Math.abs(x-138)<2)return;
+    if(buildings.some(function(h){return h.city===PEDRA&&Math.hypot(x+.5-h.x-h.w/2,y+.5-h.y-h.h)<2.7}))return;
+    beds.push({x:x+.5,z:y+.5,seed:hash(3*x+7,y*5)*2});
+  });
+  return kingGardens=beds;
+}
 function isWall(tx,ty){var c=cityAt(tx,ty);if(!c)return false;
   if(c.organic){
     /* muro seguindo o contorno: tile de dentro com vizinho de fora.
@@ -7454,6 +7488,9 @@ function solidTile(tx,ty){
           bx1=Math.min(TW-1,Math.ceil(bd.x+bd.w)-1),by1=Math.min(TH-1,Math.ceil(bd.y+bd.h)-1);
       for(var yy=by0;yy<=by1;yy++)for(var xx=bx0;xx<=bx1;xx++)
         if(xx>=bd.x&&xx<bd.x+bd.w&&yy>=bd.y&&yy<bd.y+bd.h)SOLID_CACHE[yy*TW+xx]=1;
+    });
+    royalGardens().forEach(function(tree){
+      SOLID_CACHE[Math.floor(tree.z)*TW+Math.floor(tree.x)]=1;
     });
     LANDMARKS.forEach(function(L){
       var r=Math.ceil(L.r);
@@ -15639,7 +15676,7 @@ function buildWallSegments(){
   }
   CITY_WALLS.forEach(function(W){
     var c=wallCityOf(W);if(!c)return;
-    W._city=c;
+    W._city=c;W._segs=[];
     /* torres: círculo sólido (a ronda passa por dentro delas) */
     var giantW=W.top>15,tinyW=W.top<4;
     WALL_TOWERS[W.shape]=(c.towers||[]).map(function(p){
@@ -15648,8 +15685,10 @@ function buildWallSegments(){
       return {x:p[0]+0.5+tdx/tlen*0.55,y:p[1]+0.5+tdy/tlen*0.55,
               r:giantW?1.35:tinyW?0.34:0.62};
     });
-    for(var ty=W.y0-2;ty<=W.y1+2;ty++)for(var tx=W.x0-2;tx<=W.x1+2;tx++){
-      if(!isWall(tx,ty)||cityAt(tx,ty)!==c)continue;
+    var cells=townWallCells(c);
+    for(var ci=0;ci<cells.length;ci++){
+      var tx=cells[ci].tx,ty=cells[ci].ty;
+      if(cells[ci].quay)continue;
       /* normal externa pelo gradiente da elipse do contorno */
       var gx=(tx+0.5-c.shapeCx)/(c.shapeRx*c.shapeRx);
       var gy=(ty+0.5-c.shapeCy)/(c.shapeRy*c.shapeRy);
@@ -15692,7 +15731,10 @@ function buildWallSegments(){
       expanded.push(sg);
       var nx=ring[(i+1)%ring.length];
       var gap=Math.hypot(nx.cx-sg.cx,nx.cy-sg.cy);
-      var nMid=Math.min(3,Math.floor(gap/1.4));
+      // Uma reentrância pode ter duas margens no mesmo ângulo.
+      // Nunca atravesse o vazio para unir trechos sem apoio.
+      if(gap>2.12)return;
+      var nMid=Math.floor(gap/1.4);
       for(var mi=1;mi<=nMid;mi++){
         var tt=mi/(nMid+1);
         var nnx=sg.nx+(nx.nx-sg.nx)*tt,nny=sg.ny+(nx.ny-sg.ny)*tt;
@@ -15707,8 +15749,8 @@ function buildWallSegments(){
     ring=expanded;
     ring.forEach(function(sg,i){
       var nx=ring[(i+1)%ring.length],pv=ring[(i-1+ring.length)%ring.length];
-      if(Math.hypot(nx.cx-sg.cx,nx.cy-sg.cy)<4.5){sg.nextCx=nx.cx;sg.nextCy=nx.cy}
-      if(Math.hypot(pv.cx-sg.cx,pv.cy-sg.cy)<4.5){sg.prevCx=pv.cx;sg.prevCy=pv.cy}
+      if(Math.hypot(nx.cx-sg.cx,nx.cy-sg.cy)<=2.12){sg.nextCx=nx.cx;sg.nextCy=nx.cy}
+      if(Math.hypot(pv.cx-sg.cx,pv.cy-sg.cy)<=2.12){sg.prevCx=pv.cx;sg.prevCy=pv.cy}
     });
     /* escada: corredor de 1,0 com colisão lateral */
     if(W.stairCol!==undefined){
@@ -16612,10 +16654,21 @@ function setupCityInteriors(city){
         b.doorY/TILE>=o.y&&b.doorY/TILE<o.y+o.h});
     if(doorInside){b.doorX=(b.x-0.9)*TILE;b.doorY=(b.y+b.h/2)*TILE}
     b.interiorDef=interiorDefFor(b);
-    // Em Porto a fachada termina em 100,3 e a colisão vai até 101.
-    // Deixe todo o raio do jogador no piso livre diante da entrada.
-    if(b.interiorDef.workshop&&!doorInside&&b.doorY/TILE<Math.ceil(b.y+b.h)+.5)
-      b.doorY=(Math.ceil(b.y+b.h)+.5)*TILE;
+    // Um prédio com fachada fracionária ainda bloqueia o ladrilho inteiro.
+    // Posicione o alvo de F onde caibam também os pés do jogador.
+    if(!doorInside)b.doorY=Math.max(b.doorY,(Math.ceil(b.y+b.h)+.5)*TILE);
+    if(!canStand(b.doorX,b.doorY,11,"world")){
+      var best=Infinity,dx=b.doorX/TILE,dy=b.doorY/TILE;
+      for(var cy=Math.floor(dy)-4;cy<=Math.floor(dy)+4;cy++){
+        for(var cx=Math.floor(dx)-4;cx<=Math.floor(dx)+4;cx++){
+          var px=(cx+.5)*TILE,py=(cy+.5)*TILE;
+          var distance=Math.hypot(cx+.5-dx,cy+.5-dy);
+          if(distance>=best||cityAt(cx,cy)!==city||!canStand(px,py,11,"world"))continue;
+          if(interactables.some(function(it){return it.kind==="door"&&Math.hypot(it.x-px,it.y-py)<TILE}))continue;
+          best=distance;b.doorX=px;b.doorY=py;
+        }
+      }
+    }
     b.interiorName=b.interiorDef.name;
     if(b.homeCase)setupCaseHome(b);
     interactables.push({x:b.doorX,y:b.doorY,kind:"door",data:b,zone:"world",
@@ -19184,6 +19237,25 @@ function buildTerrain(scene){
         "stone=mix(stone,vec3(0.52,0.51,0.48)*(0.86+0.28*thash(cell+43.0))*(0.94+0.12*fine),pedPlaza);"+
         "float pedPol=smoothstep(0.25,0.48,min(min(cf.x,1.0-cf.x),min(cf.y,1.0-cf.y)));"+
         "stone=mix(stone,vec3(0.62,0.61,0.57)*(0.9+0.2*fine),pedPlaza*pedPol*0.35);"+
+        // Ruas entre as quadras do bairro do lago. Faixas de pedra clara
+        // contornam o leito escuro e os canteiros chegam até as fachadas.
+        `if(plaza>.01&&tp.x>132.&&tp.x<254.&&tp.y>76.&&tp.y<174.){
+          vec2 skew=vec2(.34*sin(tp.y*.4),.32*sin(tp.x*.48));
+          vec2 block=abs(mod(tp+skew-vec2(205.75,129.20),vec2(11.,12.))-vec2(5.5,6.));
+          float road=min(block.x,block.y);
+          float district=max(smoothstep(189.,200.,tp.x),smoothstep(111.,128.,tp.y));
+          float mainRoad=min(abs(tp.x-168.5),abs(tp.y-99.5));
+          float strip=min(mix(5.,road,district),mainRoad*.76);
+          float curb=1.-smoothstep(.085,.185,abs(strip-1.36));
+          vec3 route=vec3(.182,.183,.175)*(.76+.43*thash(cell+47.))*(.89+.24*fine);
+          vec3 grass=mix(vec3(.057,.107,.039),vec3(.23,.29,.082),fine)*(.77+.42*grain);
+          float lawn=smoothstep(1.63,2.47,road+(fine-.5)*2.1)*district;
+          float walk=1.-smoothstep(.5,1.,abs(block.x-5.5));
+          lawn*=1.-walk*(1.-smoothstep(3.3,4.25,block.y));
+          stone=mix(stone,grass,lawn);
+          stone=mix(stone,route,1.-smoothstep(1.12,1.33,strip));
+          stone=mix(stone,vec3(.62,.485,.302)*(.74+.31*thash(cell)),curb);
+        }`+
         "float pedCrest=length(tp-vec2(168.5,99.5));"+
         "float pedRing=(1.0-smoothstep(0.25,0.55,abs(pedCrest-3.2)))+"+
         "(1.0-smoothstep(0.2,0.45,abs(pedCrest-1.6)));"+
@@ -22063,6 +22135,88 @@ function buildCities(scene){
      alternados e cintas de pedra) ou "adobe" (deserto/Egito: pilastras
      de arenito, sem diagonal). openings=[ [x,largura], ... ] da fachada
      sul, p/ nenhum montante atravessar porta/janela. */
+  function royalTree(tree){
+    var x=tree.x,z=tree.z,h=tree.seed,base=.85;
+    var colors=h<.2?["#844325","#bd6126","#dc8c35"]:h<.43?["#295348","#3f7252","#72a05a"]:["#344f2e","#60823c","#91a84a"];
+    var scale=.88+h*.36;
+    addDetail(x,base+.13,z,1,.31,1,"#a99476");
+    addDetail(x,base+1.49,z,.23,2.65,.24,"#584130",0,h,.075);
+    for(var i=0;i<5;i++){
+      var a=i*2.4+h*6,dx=Math.cos(a),dz=Math.sin(a);
+      addDetail(x+.25*dx,base+1.94+i*.15,z+.25*dz,.11,1.43,.11,"#573a26",.54*dz,0,-.54*dx);
+    }
+    for(var i=0;i<23;i++){
+      var a=i*2.4+h*6,r=(1-i/27)*1.15*scale;
+      var px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+      var py=base+2.25+scale*(i*.103+hash(x,i)*.68);
+      var w=(.69+hash(i,z)*.54)*scale;
+      tuft(px,py,pz,w,w*1.05,w*.85,colors[i<6?0:i<15?1:2],a);
+      tuft(px+.3*Math.cos(a),py+w*.49,pz+.3*Math.sin(a),w*.77,w*.64,w*.6,colors[i<11?1:2],a);
+    }
+    for(var k=0;k<7;k++){
+      var a=k*.9;
+      tuft(x+.38*Math.cos(a),base+.47,z+.38*Math.sin(a),.28,.33,.32,colors[k%3],a);
+    }
+  }
+  function royalHouse(b,h,roof,entrance){
+    var x=b.x,z=b.y,w=b.w,d=b.h,base=.85,wide=h>4.2,cx=x+w*.5;
+    var seed=hash(x*11,z*7)*2;
+    var paint=["#275559","#3e5571","#88402f","#59613a"][Math.floor(seed*4)];
+    // Baixos de cantaria e venezianas dos fundos, visíveis da rua de trás.
+    addDetail(cx,base+.33,z+d/2,w+.19,.66,d+.2,"#857563");
+    addDetail(cx,base+.69,z+d/2,w+.26,.11,d+.28,"#b9a687");
+    function casement(u,v,side){
+      var hx=side?x+(side>0?w:0):u,hz=side?u:z;
+      function board(a,dy,off,bw,bh,depth,color){
+        addDetail(hx+(side?side*off:a),base+v+dy,hz+(side?a:-off),side?depth:bw,bh,side?bw:depth,color);
+      }
+      board(0,0,.11,.91,1.14,.11,"#443226");
+      board(0,0,.18,.7,.94,.09,seed>.56?"#dcab63":"#385461");
+      board(0,0,.24,.067,1,.05,"#48392b");board(0,.1,.24,.72,.069,.05,"#48392b");
+      board(0,-.61,.17,1.2,.11,.39,"#a28b68");
+      for(var k=-1;k<=1;k+=2)board(k*.59,0,.17,.28,1.09,.1,paint);
+      if(!side&&!wide){
+        board(0,-.67,.29,1.06,.23,.39,"#73462b");
+        for(var t=0;t<7;t++){
+          var px=u+(t-3)*.146;
+          tuft(px,base+v-.49,z-.44,.17,.19,.16,t%2?"#70964b":"#315739",t);
+          tuft(px,base+v-.35,z-.5,.096,.085,.09,t%3?"#e67e71":"#f8c669",t);
+        }
+      }
+    }
+    casement(x+w*.25,1.77,0);casement(x+w*.75,1.77,0);
+    casement(z+d*.32,1.79,-1);casement(z+d*.61,1.79,1);
+    if(wide){
+      addDetail(cx,base+2.86,z+d*.5,w+.3,.24,d+.28,"#60402b");
+      casement(cx,h-.93,0);casement(z+d*.62,h-.93,1);casement(z+d*.35,h-.93,-1);
+      for(var k=-1;k<=1;k+=2){
+        addDetail(cx+k*1.07,base+h-.96,z+d+.12,.72,1,.1,"#574331");
+        addDetail(cx+k*1.07,base+h-.96,z+d+.19,.56,.82,.08,"#eac184");
+      }
+    }
+    // Águas-furtadas em lados alternados, assentadas nas duas inclinações.
+    if(roof&&seed>.32){
+      var run=(roof.turn?d:w)*.5,off=run*.5,dir=seed>.68?-1:1;
+      var px=cx+(roof.turn?0:dir*off),pz=z+d*.5+(roof.turn?dir*off:0);
+      var py=base+h+roof.sy*.51;
+      addDetail(px,py,pz,1.25,1.39,1.25,"#b59a79");
+      for(var slope=-1;slope<=1;slope+=2){
+        addDetail(px+(roof.turn?slope*.37:0),py+.81,pz+(roof.turn?0:slope*.37),
+          roof.turn?.88:1.58,.14,roof.turn?1.58:.88,roof.color,roof.turn?0:slope*.41,0,roof.turn?-slope*.41:0);
+      }
+      addDetail(px+(roof.turn?0:dir*.64),py+.16,pz+(roof.turn?dir*.64:0),roof.turn?.62:.1,.62,roof.turn?.1:.62,"#352b25");
+      addDetail(px+(roof.turn?0:dir*.7),py+.16,pz+(roof.turn?dir*.7:0),roof.turn?.44:.05,.46,roof.turn?.05:.44,"#c99759");
+    }
+    // Toldos altos para manter a entrada livre.
+    for(var i=-3;i<=3;i++)
+      addDetail(entrance+i*.29,base+2.43,z+d+.58,.293,.094,1.23,i%2?paint:"#dec695",.24);
+    for(var i=0;i<10;i++){
+      var px=x+.21+i*(w-.4)/9;
+      tuft(px,base+.37,z-.36,.41,.35+hash(x,i)*.38,.4,i%3?"#406439":"#719044",i);
+      if(i%3===0)tuft(px,base+.76,z-.53,.16,.14,.17,i%2?"#e48362":"#e1ad47",i);
+    }
+    if(seed<.47)portVine(x+.2,base,z+d+.14,h,1);
+  }
   function frameBuilding(b,wallH,style,openings){
     var base=0.85,theme=b.city.theme;
     if(style==="timber"&&(theme==="desert"||theme==="egypt"))style="adobe";
@@ -22154,6 +22308,12 @@ function buildCities(scene){
      casas/lojas vira a cumeeira de lado — mesma pegada, silhueta viva */
   function roofSpec(b,wallH,roofH,color,wallColor,allowTurn,overBase,kind){
     var s1=hash(b.x*13+7,b.y*17+3),s2=hash(b.x*29+11,b.y*7+19);
+    if(b.city===PEDRA&&allowTurn){
+      var slate=["#667d8d","#738797","#ae5838","#588074","#a96247","#695561"];
+      color=slate[(Math.floor(2*hash(b.x+89,b.y*37)*slate.length)+Math.floor(b.y/11))%slate.length];
+      s1*=2;s2*=2;
+      roofH*=1.08+.39*s1;
+    }
     if(b.city===PORTO&&!b.empty&&kind!=="castle"&&kind!=="church"){
       var palette=["#b55039","#dd8050","#497e98","#2f8485","#736597","#955443"];
       color=palette[Math.floor(hash(b.x*33,b.y*55)*2*palette.length%palette.length)];
@@ -22190,8 +22350,19 @@ function buildCities(scene){
     var WS=tinyC?0.32:Math.min(WT/1.75,2.6);
     var floorY=base+wallTop;
     var parapetH=giantC?1.4:tinyC?0.22:0.55;
-    for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){
-      if(!isWall(tx,ty))continue;
+    var cells=townWallCells(c);
+    for(var ci=0;ci<cells.length;ci++){
+      var tx=cells[ci].tx,ty=cells[ci].ty;
+      if(cells[ci].quay){
+        var qx=tx+.5,qz=ty+.5;
+        L.wall.push({x:qx,y:base-.7,z:qz,sx:1.05,sy:1.4,sz:1.05,color:"#958a76"});
+        addDetail(qx,base+.75,qz,1.09,.14,1.09,"#c8b598");
+        if((tx+ty)%4===0){
+          addDetail(qx,base+.99,qz,.44,.52,.44,"#a09680");
+          addDetail(qx,base+1.28,qz,.57,.13,.57,"#cbb58b");
+        }else tuft(qx,base+.86,qz,.54,.29,.49,"#567546",tx);
+        continue;
+      }
       /* tom da pedra varia por trecho (rodada 26): paredão sem cor chapada */
       var wob=hash(tx*3+1,ty*5+2),wob2=hash(tx*11+7,ty*13+3);
       /* normal externa do contorno (mesma dos segmentos da ronda) */
@@ -22222,6 +22393,14 @@ function buildCities(scene){
         giantC?2.3:c.theme==="elf"?1.28:1.2,(c.theme==="elf"?0.20:0.17)*WS,
         giantC?2.3:c.theme==="elf"?1.28:1.2,
         tint(stoneOf(c.theme),(wob-0.25)*0.06+(c.theme==="elf"?0.02:0)));
+      if(c===PEDRA&&(tx*7+ty*3)%13===0){
+        // Estandartes do rei no lado interno, abaixo da ronda.
+        var bx=tx+.5-wOx*.79,bz=ty+.5-wOy*.79;
+        addDetail(bx,base+5.28,bz,1.34,3.65,.095,"#174853",0,wRy);
+        addDetail(bx,base+7.14,bz,1.77,.11,.18,"#aa813d",0,wRy);
+        addDetail(bx-wOx*.069,base+5.38,bz-wOy*.069,.52,.52,.065,"#deae5a",0,wRy,Math.PI/4);
+        addDetail(bx-wOx*.069,base+3.66,bz-wOy*.069,1.36,.13,.08,"#dab26c",0,wRy);
+      }
       if(c.theme==="orc"&&(tx+ty)%2===0)
         /* rodada 65: estacas da paliçada orc só no parapeito externo,
            nunca no meio do corredor da ronda */
@@ -22741,10 +22920,12 @@ function buildCities(scene){
       /* pé-direito crível: casa maior que o personagem; nas cidades
          +400% (rodada 57/58/59/60) o total fica em ~2 personagens */
       var hh=giantB?7.4+seed*1.2:tinyB?0.85+seed*0.35:portoH?2.5+seed*0.6:2.8+seed*1.0;
+      if(b.city===PEDRA)hh=2.95+hash(b.x+31,b.y*23)*1.4+(seed>.31?1.72:0);
       /* tom da parede varia por casa (rodada 26), determinístico */
       var houseTint=(hash(b.x*17+3,b.y*19+7)-0.25)*0.07;
       var toyWall=b.city.theme==="toy"?
         ["#f2e3c8","#f4d8b8","#d8e8f0","#f0dcc8","#e4f0d8","#f4e0e4"][Math.floor(hash(b.x*7,b.y*11)*6)%6]:null;
+      if(b.city===PEDRA)toyWall=["#d9c7a4","#cb9972","#dcd6bc","#aeafa0","#c9ab87"][Math.floor(hash(b.x*13,b.y+43)*10)];
       L.house.push({x:cx,y:base,z:cz,sx:b.w,sy:hh,sz:b.h,
         color:tint(b.type==="forge"?"#7a5c4a":b.type==="minehouse"?"#8d7c68":toyWall||th.house,houseTint)});
       var houseRoof=null,doorX=cx+(seed-0.5)*1.2,
@@ -22776,7 +22957,8 @@ function buildCities(scene){
         if(Math.abs(tX-winX)>=0.78&&tX>b.x+0.35&&tX<b.x+b.w-0.35)
           transomX=tX;
       }
-      if(!tinyB)frameBuilding(b,hh,"timber",transomX!==null?
+      if(b.city===PEDRA)royalHouse(b,hh,houseRoof,doorX);
+      if(!tinyB)frameBuilding(b,hh,b.city===PEDRA&&seed<.13?"stone":"timber",transomX!==null?
         [[doorX,giantB?2.6:0.72],[winX,giantB?1.3:0.5],[transomX,0.44]]:
         [[doorX,giantB?2.6:0.72],[winX,giantB?1.3:0.5]]);
       if(tinyB){ /* moldura de casca da portinha redonda */
@@ -23529,6 +23711,10 @@ function buildCities(scene){
      praça e lampiões ganham a manchinha deles; tudo instanciado em
      chunks de cidade, um material só. */
   var structContact=[];
+  royalGardens().forEach(function(tree){
+    royalTree(tree);
+    structContact.push({x:tree.x,y:sampleH(tree.x,tree.z)+.045,z:tree.z,sx:3.7,sy:1,sz:3.7});
+  });
   buildings.forEach(function(b){
     var cx=b.x+b.w/2,cz=b.y+b.h/2;
     var mgn=b.type==="stall"?1.2:2.2;
