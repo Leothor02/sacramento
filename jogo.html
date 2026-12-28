@@ -459,38 +459,17 @@
 .skyMap{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;isolation:isolate;background:radial-gradient(ellipse at 39% 41%,#16313f,#0b182a 47%,#050914 82%)}
 .skyMap:active{cursor:grabbing}
 .skyField{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
-.skyField>svg{position:absolute;left:-1000px;top:-1000px;pointer-events:none;overflow:visible}
-.skyField text{font:600 34px Georgia;letter-spacing:1px;paint-order:stroke;stroke:#08111c;stroke-width:8px}
-.skyField .star{position:absolute;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;border:3px solid #8793a1;background:radial-gradient(circle at 40% 24%,#334656,#0a1422);color:#d2dae4;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #050b14,0 0 0 5px #657180;cursor:pointer}
-.skyField .major{width:53px;height:53px;color:var(--tone);border:5px double;background:radial-gradient(#253749,#08121d)}
-.skyField .crown{width:68px;height:68px}
-.skyField .junction{border-radius:27%;border-color:#eac183;color:#ffdf99}
-.skyField .available{border-color:var(--tone);color:var(--tone);box-shadow:0 0 0 4px #050d16,0 0 18px var(--tone)}
-.skyField .owned{color:#201606;border-color:#fff2bc;background:linear-gradient(#fff1a9,#dc983f);box-shadow:0 0 0 4px #452716,0 0 20px #ffbd62}
+.skyField>svg{position:absolute;pointer-events:none;overflow:visible}
+.skyField text{paint-order:stroke}
+.skyField .star{position:absolute;display:grid;place-items:center;padding:0;border-radius:50%;transform:translate(-50%,-50%)}
+.skyField .junction{border-radius:27%}
 .skyField .star:hover,.skyField .star:focus-visible,.skyField .star[aria-pressed=true]{outline:4px solid #fff2c7;outline-offset:7px;z-index:1}
-.skyField .star[aria-pressed=true]{box-shadow:0 0 32px 9px var(--tone)}
-.skyBar{position:absolute;bottom:10px;left:10px;display:flex;gap:4px;align-items:center}
-.skyBar button,.mapSearch,.skyBar select{background:#0b1626ed;color:#f5dfb3;border:1px solid #8b7753;border-radius:6px;height:36px;padding:0 10px;font-size:13px}
-.skyBar button{font-size:19px;min-width:36px}
-.skyBar select{max-width:132px}
-.skyHelp{position:absolute;right:12px;bottom:16px;font-size:12px;color:#b7c5d2;pointer-events:none}
-.skyPane{border-left:1px solid #816d4a;background:linear-gradient(150deg,#162536,#0c1522 55%);padding:18px;overflow:auto;scrollbar-width:thin}
-.skyPane h3{font:24px Georgia;color:#f9de9c;margin:0 0 4px}
-.skyPane small{font-size:12px;color:#c6d0da}
-.skyList{display:grid;gap:5px;margin:14px 0}
-.skyList button{display:flex;justify-content:space-between;align-items:center;background:#091320;border-radius:5px;color:var(--tone);font:16px Georgia;border:1px solid #354656;padding:8px}
-.skyList button[aria-pressed=true]{border-color:var(--tone);background:#203245}
-.skyList span{font:12px system-ui;color:#cad2de}
-.mapSearch{width:100%;margin-top:14px;color:#fff4dc}
+.skyBar{position:absolute;bottom:12px;left:12px;display:flex;gap:4px;align-items:center}
+.skyBar button{min-width:36px}
+.skyPane{overflow:auto;scrollbar-width:thin}
+.skyInfo b{display:block}
+.star.dim{opacity:.28}
 .mapSearch::placeholder{color:#b9c7d5}
-.star.dim{opacity:.3}
-.star.match{outline:5px solid white;outline-offset:4px}
-.skyInfo{border-block:1px solid #78613f;padding:14px 0;margin-bottom:12px;font-size:14px;line-height:1.45}
-.skyInfo b{font:600 20px Georgia;color:var(--tone);display:block;margin:6px 0}
-.skyInfo em{display:block;color:#f2c57a;font:13px system-ui;margin:6px 0}
-.skyInfo button{width:100%;background:linear-gradient(#ffe699,#cf9541);color:#271909;padding:10px 6px;font-weight:750;border:1px solid #f6c66e;border-radius:6px;margin-top:9px}
-.skyInfo button:disabled{opacity:.52;cursor:default}
-.skyHelp,.skyPane small{line-height:1.5}
 @media(max-width:940px){.skyHelp{display:none}.atlasOpen #menuBody{grid-template-columns:minmax(0,1fr) 222px}.skyPane{padding:10px}}
 @media(max-width:680px) and (orientation:portrait){
   #menuOverlay:has(.atlasOpen){padding:3px}
@@ -509,11 +488,56 @@
 }
 .atlasOpen #menuTabs .menuTab{white-space:nowrap;min-width:max-content;overflow-wrap:normal}
 .skyHelp{background:#07101ee6;border-radius:5px;padding:4px 8px}
+#menuCard.atlasOpen{width:min(1880px,100%);background:#101315;border:1px solid #836e48;border-radius:6px}
+.atlasOpen #menuHead h2{letter-spacing:1px;font-weight:400}
+.atlasOpen #menuTabs .menuIcon{display:none}
+.atlasOpen #menuTabs .menuTab{color:#b9bdbe;background:none;border:0;border-radius:0;font:15px Georgia}
+.atlasOpen #menuTabs .menuTab.selected{box-shadow:inset 0 -2px #d4ae6b;color:#f7dcaa;background:linear-gradient(transparent,#ad7b3424)}
+.atlasOpen #menuBody{grid-template-columns:minmax(0,1fr) clamp(225px,18vw,300px);border-top:1px solid #6e5837}
+.atlasOpen .skyMap{background:radial-gradient(ellipse at 55% 44%,transparent 15%,#02030490 97%),radial-gradient(ellipse at 30% 30%,#203139,transparent 46%),radial-gradient(ellipse at 73% 78%,#2d2721,transparent 50%),#0b0f13}
+.skyMap::before{content:"";position:absolute;inset:0;opacity:.24;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='230'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.024' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)' opacity='.53'/%3E%3C/svg%3E")}
+.skyField>svg{left:-2300px;top:-2300px}
+.skyField text{font:52px Georgia;text-transform:uppercase;letter-spacing:5px;stroke:#090b0c;stroke-width:12px}
+.skyField .star{width:43px;height:43px;border:3px solid #88806f;color:#c0b79e;background:radial-gradient(ellipse at 45% 18%,#3b464c,#0b141c 75%);box-shadow:0 0 0 4px #101214,inset 0 0 0 3px #0007}
+.skyField .major,.skyField .schoolStar{width:62px;height:62px;border:7px double #b89765;color:var(--tone);background:radial-gradient(ellipse at 49% 36%,#374446,#0a1119 80%)}
+.skyField .schoolStar{width:74px;height:74px;color:#fbd69c;background:radial-gradient(#683d25,#231515);border-color:#f7c677;border-radius:21px}
+.skyField .crown{width:90px;height:90px;box-shadow:0 0 0 6px #30241c,0 0 0 9px #c8a777}
+.skyField .available{border-color:#f5cd83;color:#ffeabb;box-shadow:0 0 0 5px #382b16,0 0 22px #ffc5638a}
+.skyField .planned{color:#cbfff9;border-color:#ace9df;box-shadow:0 0 23px #8ddddd}
+.skyField .owned,.skyField .schoolStar.owned{color:#37220a;background:radial-gradient(#fff5b4,#ce8530);border-color:#fff4ba;box-shadow:0 0 25px #ffc96c}
+.skyField .star[aria-pressed=true]{outline:5px solid #fff1ba;outline-offset:9px;box-shadow:0 0 40px 11px #f2b45e9c}
+.skyField.wide .star:not(.major):not(.schoolStar) svg{display:none}
+.skyField.wide .star:not(.major):not(.schoolStar):not(.planned):not(.owned){background:#54565a;border-width:6px}
+.skyField .star.match{outline:8px solid #fff2c5;outline-offset:6px}
+.mapTools,.skyList,.skyActions{position:absolute;display:flex;gap:6px;align-items:center}
+.mapTools{top:12px;left:12px}
+.skyList{top:12px;right:12px;margin:0;gap:0}
+.skyActions{bottom:12px;right:12px}
+.mapTools .schoolPicker,.mapTools .mapSearch,.skyList button,.skyBar button,.skyActions button{font:15px Georgia;background:#101519f5;border:1px solid #7c6947;color:#ecd4a5;padding:7px 12px;margin:0;height:36px;min-height:36px;border-radius:2px}
+.mapTools .schoolPicker{width:175px}
+.mapTools .mapSearch{width:175px;cursor:text;user-select:text}
+.skyResults:not(:empty){position:absolute;top:38px;right:0;font:12px system-ui;background:#111518ed;color:#ffe6ae;padding:6px}
+.skyList button{color:var(--tone);padding-inline:9px}
+.skyList button[aria-pressed=true]{background:#2e3029;border-color:var(--tone)}
+.skyActions em{color:#efdeb7;font:13px system-ui;background:#0b1115e8;padding:6px 9px;max-width:255px}
+.skyActions button:not(:disabled){color:#fff0ca;background:linear-gradient(#614927,#332514);border-color:#c69e62}
+.skyActions button:disabled{color:#a09b90;cursor:default}
+.skyMap button:hover{filter:brightness(1.3)}
+.skyMap select,.skyMap button{cursor:pointer}
+.skyPane{border-left:1px solid #836d4b;padding:18px 20px;background:linear-gradient(135deg,#27292777,transparent 48%),#101316}
+.freePoints{display:flex;align-items:center;gap:12px;color:#e0ccb0;font:16px Georgia}
+.freePoints strong{color:#ffdd9e;font:35px Georgia}
+.skyInfo{margin-top:18px;text-align:center;padding:36px 0 18px;border-top:1px solid #806743;border-bottom:none}
+.skyInfo b{font:23px/1.16 Georgia;color:#f5dbac;margin-top:22px}
+.skyInfo p{color:#e2e1da;font:16px/1.5 Georgia;margin:14px 0 20px}
+.nodeMedal{margin:auto;border-radius:50%;width:65px;height:65px;display:grid;place-items:center;color:var(--tone);background:radial-gradient(#324346,#07131a);border:4px double #c7a776;box-shadow:0 0 0 5px #18191a,0 0 0 6px #92744a,0 0 36px #b98c482e}
+.statGift{border-top:1px solid #79634570;padding-top:18px}
+.statGift small{display:block;font:13px/1.5 system-ui;color:#c7b393}
+.statGift strong{display:block;font:21px Georgia;color:var(--tone);margin-top:7px}
+@media(max-width:1190px){.skyList{top:56px;max-width:97%;overflow:auto}.skyActions{flex-wrap:wrap;justify-content:end;max-width:calc(100% - 196px)}}
+.skyField .star.schoolStar.owned{background:radial-gradient(#ffe2a2,#c38233);color:#38210f}
+
 .skyMap{overflow:clip}
-.skyPane input{user-select:text}
-.skyField .schoolStar{border-radius:16px;width:56px;height:56px;border:5px double #ffd479;color:#ffe195;background:#522e24;box-shadow:0 0 18px #dd884c99}
-.skyField .schoolStar.owned{color:#392412;background:#ffdb81}
-.schoolPicker{width:100%;background:#122333;color:#ffdea1;border:1px solid #97764b;border-radius:6px;padding:7px;margin:5px 0;min-height:36px;font-size:14px}
 @media(max-width:680px) and (orientation:portrait){
 
   .skyPane .skyInfo button{position:static;width:auto;margin:6px 4px 0 0;padding:7px}
@@ -9626,17 +9650,49 @@ var PATH_LINKS=[[],[0],[0],[1],[2],[3,4],[5],[5],[6,7],[8],
 // Os bits 0–23 preservam as escolhas anteriores. Duas pontes por setor
 // ocupam os bits 24–29 e podem ser atravessadas nos dois sentidos.
 var PATH_LEVELS=[2,4,4,8,8,12,16,16,22,28,30,30,34,34,40,44,44,44,50,50,50,58,58,66,18,20,18,46,48,46];
-// Raio e ângulo local em graus. Os arcos entre os setores medem 72°.
+// As coordenadas locais giram com o setor. Cada círculo novo nasce de uma
+// habilidade real do mapa, com uma entrada e dois percursos de quatro passos.
 var PATH_LAYOUT=[
- [98,0],[157,-14],[157,14],[216,-17],[216,17],[269,0],
- [335,-15],[335,15],[392,0],[456,0],[502,-11],[502,11],[562,-13],[562,13],
- [613,0],[675,-12],[690,0],[675,12],[738,-15],[757,0],[738,15],
- [813,-8],[813,8],[866,0],[335,25],[335,36],[335,47],[675,24],[675,36],[675,48]];
+ [0,146],[-80,205],[80,205],[-80,313],[80,313],[0,374],
+ [-152,517],[152,517],[0,623],[0,756],[-114,901],[114,901],[-108,1050],[108,1050],
+ [0,1160],[-265,1390],[0,1370],[265,1390],[-226,1620],[0,1550],[226,1620],
+ [-112,1745],[112,1745],[0,1910]
+];
+[542,1415].forEach(function(r,j){
+  [j?23:26,36,j?49:46].forEach(function(deg){
+    var a=deg*Math.PI/180;
+    PATH_LAYOUT.push([r*Math.sin(a),r*Math.cos(a)]);
+  });
+});
+var PATH_CIRCLES=[];
+[[319,856,120,6,7,18],[453,1138,119,0,0,32],[494,1580,137,15,17,46],
+ [851,1594,132,0,0,54],[337,1902,135,0,0,62]].forEach(function(cfg,j){
+  [-1,1].forEach(function(side){
+    var cx=side*cfg[0],cy=cfg[1],r=cfg[2],from=cfg[side<0?3:4],start=PATH_LAYOUT.length;
+    // Para engrenar dois círculos, use a posição mais próxima no anterior.
+    if(j===1||j>=3){
+      var first=(j===1?30:66)+(side<0?0:9),best=Infinity;
+      for(var a=first;a<first+9;a++){
+        var d=Math.hypot(PATH_LAYOUT[a][0]-cx,PATH_LAYOUT[a][1]-cy);
+        if(d<best){best=d;from=a}
+      }
+    }
+    var angle=Math.atan2(PATH_LAYOUT[from][1]-cy,PATH_LAYOUT[from][0]-cx);
+    PATH_CIRCLES.push([cx,cy,r]);
+    for(var k=0;k<9;k++){
+      var theta=angle+side*k*2*Math.PI/9;
+      PATH_LAYOUT.push([cx+Math.cos(theta)*r,cy+Math.sin(theta)*r]);
+      PATH_LEVELS.push(cfg[5]+2*Math.min(k,9-k));
+      PATH_LINKS[start+k]=[!k?from:k===8?start:start+k+(k<=4?-1:1)];
+    }
+  });
+});
 var PATH_SIZE=PATH_LEVELS.length;
 var PATH_GRAPH=[];
 for(var sector=0;sector<5;sector++){
-  PATH_LINKS.forEach(function(parents){PATH_GRAPH.push(parents.map(function(i){return sector*PATH_SIZE+i}))});
-  for(var extra=24;extra<PATH_SIZE;extra++)PATH_GRAPH.push([]);
+  for(var nodeIndex=0;nodeIndex<PATH_SIZE;nodeIndex++){
+    PATH_GRAPH.push((PATH_LINKS[nodeIndex]||[]).map(function(i){return sector*PATH_SIZE+i}));
+  }
 }
 var PATH_BRIDGES=[];
 for(var sector=0;sector<5;sector++){
@@ -9663,7 +9719,7 @@ var BRIDGE_TRAITS=[
   ["Pulso do abismo","ritmo","Intervalo entre golpes −12%, dano recebido +6%.",function(d){d.atkInterval*=.88;d.defReduction=1-(1-d.defReduction)*1.06}]
 ];
 var BRIDGE_STEPS=["aparar vigor sangue firmeza","impacto critico ruptura ritmo","agilidade evasao sorte vigor","mira foco critico impacto","foco sangue antidoto agilidade"];
-var PATH_COLORS=["#73dec7","#ffae83","#a8bdff","#e1a8ec","#eacf76"];
+var PATH_COLORS=["#8ed1bc","#e49a73","#9ab8db","#c1a3d4","#dbc48c"];
 var PATH_LIMIT=45;
 var TALENTS={
   agilidade:["Passo leve","↗","Velocidade +4%",function(d){d.moveSpeed*=1.04}],
@@ -9875,6 +9931,8 @@ function masteryNode(path,i){
 function masteryDamage(m,opts){
   var mult=0;
   if(!player.paths)return 0;
+  var tests=player.derived&&player.derived.studyTests;
+  if(tests)for(var t=0;t<tests.length;t++)if(COMBAT_TESTS[tests[t]][1](m,opts))mult+=.09;
   eachActivePath(function(p){
     var mask=player.paths[p[0]];
     if(!mask)return;
@@ -9951,24 +10009,24 @@ function eachActivePath(fn){
 }
 function schoolAt(p,k){
   if(treeClass()!==player.cls||!SCHOOL_ORDER[player.cls]||p<0||p>4||!Number.isInteger(p))return;
-  if(k===30||k===31&&p<2)return SCHOOL_ORDER[player.cls][p+(k===31?5:0)];
+  if(k===PATH_SIZE||k===PATH_SIZE+1&&p<2)return SCHOOL_ORDER[player.cls][p+(k===PATH_SIZE+1?5:0)];
 }
 function schoolReason(p,k,id){
   if(schoolKnown(id)){
     if(!playerInCity())return "Volte à cidade para devolver pontos.";
-    if(VOCATION_PATHS[id].some(function(b){return player.paths[b[0]]}))return "Devolva os pontos desta especialização primeiro.";
+    if(VOCATION_PATHS[id].some(function(b){return pathCount(b)}))return "Devolva os pontos desta especialização primeiro.";
     return "";
   }
-  var branch=VOCATION_PATHS[player.cls][p],gate=k===30?5:9;
+  var branch=VOCATION_PATHS[player.cls][p],gate=k===PATH_SIZE?5:9;
   if(!(player.paths[branch[0]]&(1<<gate)))return "Aprenda "+pathNode(branch,gate)[0]+" primeiro.";
-  if(player.level<(k===30?14:30))return "Requer nível "+(k===30?14:30)+".";
+  if(player.level<(k===PATH_SIZE?14:30))return "Requer nível "+(k===PATH_SIZE?14:30)+".";
   return pathPoints()>0?"":"Sem pontos livres.";
 }
 function schoolControls(){
   var options='<option value="'+player.cls+'">'+CLASSES[player.cls].name+' · origem</option>';
   var list=SCHOOL_ORDER[player.cls]||[];
   list.forEach(function(id,j){
-    var key=(j%5)+'/'+(j<5?30:31),known=schoolKnown(id);
+    var key=(j%5)+'/'+(j<5?PATH_SIZE:PATH_SIZE+1),known=schoolKnown(id);
     options+='<option value="'+(known?id:key)+'"'+(treeClass()===id?' selected':'')+'>'+CLASSES[id].name+(known?' · aberta':' · Nv. '+(j<5?14:30))+'</option>';
   });
   return '<select class="schoolPicker" aria-label="Origem e especializações">'+options+'</select>';
@@ -9981,9 +10039,93 @@ function pathRank(id){
 function pathSpent(mask){
   var n=0;while(mask){mask&=mask-1;n++}return n;
 }
+// Um percurso curto confere dois bônus modestos e uma técnica situacional.
+// Os dois lados de cada círculo valorizam estilos de combate diferentes.
+var DISCIPLINES=[
+ ["Vigília","mira firmeza aparar brio sangue","firme","inicio","Sentinela","Primeira luz"],
+ ["Caçada","agilidade evasao mira sorte critico","longe","fim","Olho de falcão","Última flecha"],
+ ["Marés","foco sangue vigor aparar antidoto","cheio","seco","Fluxo","Vazante"],
+ ["Emboscada","mira critico ritmo agilidade ruptura","escuro","perto","Sem lua","Lâmina oculta"],
+ ["Bastião","firmeza aparar brio vigor sangue","pesado","maior","Matador de gigantes","Desafiante"],
+ ["Expedição","vigor sorte evasao firmeza antidoto","campo","masmorra","Céu aberto","Na penumbra"],
+ ["Penitência","sangue antidoto brio impacto aparar","risco","fim","Contra a morte","Acerto de contas"],
+ ["Tempestade","ritmo impacto critico ruptura foco","gelado","folga","Geada negra","Vendaval"],
+ ["Disciplina","impacto mira ruptura ritmo firmeza","fisico","magico","Aço temperado","Selo arcano"],
+ ["Aurora","sorte agilidade foco sangue evasao","dia","escuro","Sol nascente","Véu da noite"]
+];
+var STUDY_EFFECTS={
+ agilidade:["+2% de velocidade",function(d){d.moveSpeed*=1.02}],
+ aparar:["Receba 2% menos dano",function(d){d.defReduction=1-(1-d.defReduction)*.98}],
+ mira:["+1,5 p.p. de acerto",function(d){d.hitChance+=.015}],
+ vigor:["+1 de fôlego por segundo",function(d){d.talentVigor=(d.talentVigor||0)+1}],
+ impacto:["+2 de dano base",function(d){d.damage+=2}],
+ evasao:["+1 p.p. de esquiva",function(d){d.dodge+=.01}],
+ sorte:["+2 de sorte",function(d){d.luck+=2}],
+ sangue:["+0,3 de vida por segundo",function(d){d.hpRegen+=.3}],
+ foco:["+0,4 de mana por segundo",function(d){d.mpRegen+=.4}],
+ critico:["+1,5 p.p. de chance de crítico",function(d){d.critChance+=.015}],
+ ruptura:["+0,08 no multiplicador crítico",function(d){d.critMult+=.08}],
+ ritmo:["Intervalo entre golpes −2,5%",function(d){d.atkInterval*=.975}],
+ firmeza:["+5 p.p. contra empurrões",function(d){d.knockResist+=.05}],
+ antidoto:["+6 p.p. contra veneno",function(d){d.poisonResist+=.06}],
+ brio:["+1 de coragem contra inimigos poderosos",function(d){d.courage++}]
+};
+function studyNode(path,i){
+  var slot=Math.floor((i-30)/9),pos=(i-30)%9;
+  var circle=DISCIPLINES[(slot+path.sector*2)%DISCIPLINES.length];
+  var keys=circle[1].split(" "),skill=pos===0?path.studies[slot]:keys[[0,0,1,2,3,4,0,4,3][pos]];
+  var bonus=STUDY_EFFECTS[skill],name=circle[0]+" · "+TALENTS[skill][0];
+  if(pos===4||pos===5){
+    var side=pos===4?0:1,when=circle[2+side];
+    return [circle[4+side],skill,"Dano +9% "+COMBAT_TESTS[when][0]+". "+bonus[0]+".",function(d){
+      bonus[1](d);(d.studyTests||(d.studyTests=[])).push(when);
+    }];
+  }
+  if(pos===3||pos===6){
+    var extra=keys[(pos===3?0:1)],effect=STUDY_EFFECTS[extra];
+    return [name,skill,bonus[0]+" e "+effect[0]+".",function(d){bonus[1](d);effect[1](d)}];
+  }
+  return [name,skill,bonus[0]+".",bonus[1]];
+}
+// Manter a primeira máscara de 30 bits preserva graduação, votos e personagens antigos.
+function talentWord(path,i){return path[0]+(i<30?"":"#"+Math.floor(i/30))}
+function hasTalent(path,i){return !!(player.paths[talentWord(path,i)]&(1<<(i%30)))}
+function pathCount(path){
+  var n=0;
+  for(var i=0;i<PATH_SIZE;i+=30)n+=pathSpent(player.paths[talentWord(path,i)]);
+  return n;
+}
+// Só as chaves recebem o atributo adicional. O valor é derivado da árvore,
+// nunca incorporado nos pontos-base que o jogador distribui no personagem.
+var KEY_STATS={agilidade:"vel",aparar:"def",mira:"pre",vigor:"fol",impacto:"for",evasao:"agi",sorte:"sor",sangue:"reg",foco:"esp",critico:"cri",ruptura:"cri",ritmo:"agi",firmeza:"res",antidoto:"res",brio:"cor"};
+function keyStat(path,i,school){
+  var stat=baseKeyStat(path,i,school);
+  return stat==="for"&&player.cls==="mago"?"int":stat;
+}
+function baseKeyStat(path,i,school){
+  if(school)return KEY_STATS[SCHOOL_DATA[school][0]];
+  if(i>=30)return [4,5].includes((i-30)%9)?KEY_STATS[studyNode(path,i)[1]]:null;
+  if(i===25||i===28)return KEY_STATS[bridgeNode(path,i)[1]];
+  if(i===21||i===22)return i===21?"cri":"def";
+  if(i===14)return KEY_STATS[path.studies[4]];
+  var tier=[0,5,9,23].indexOf(i);
+  return tier<0?null:KEY_STATS[path[3].split(" ")[tier]];
+}
+function treeAttributes(){
+  var bonus={};
+  function add(key){if(key)bonus[key]=(bonus[key]||0)+1}
+  if(player.paths)eachActivePath(function(path){
+    for(var group=0;group<PATH_SIZE;group+=30){
+      var word=player.paths[talentWord(path,group)]||0;
+      while(word){var bit=31-Math.clz32(word);add(keyStat(path,group+bit));word^=1<<bit}
+    }
+  });
+  Object.keys(player.schools||{}).forEach(function(id){if(schoolKnown(id))add(keyStat(null,0,id))});
+  return bonus;
+}
 function pathPoints(){
   var left=Math.min(PATH_LIMIT,Math.floor(player.level/2));
-  eachActivePath(function(path){left-=pathSpent(player.paths[path[0]])});
+  eachActivePath(function(path){left-=pathCount(path)});
   return left-Object.keys(player.schools||{}).length;
 }
 function bridgeNode(path,i){
@@ -9992,6 +10134,7 @@ function bridgeNode(path,i){
   return [TALENTS[key][0],key,TALENTS[key][2],TALENTS[key][3]];
 }
 function pathNode(path,i){
+  if(i>=30)return studyNode(path,i);
   if(i>=24)return bridgeNode(path,i);
   if(i>=10)return masteryNode(path,i);
   var tier=[0,5,9].indexOf(i);
@@ -10004,7 +10147,7 @@ function applyTalents(d){
   eachActivePath(function(path){
     var mask=player.paths[path[0]],rank=pathRank(path[0]);
     if(!mask)return;
-    for(var i=0;i<PATH_SIZE;i++)if(mask&(1<<i)){
+    for(var i=0;i<PATH_SIZE;i++)if(hasTalent(path,i)){
       var node=pathNode(path,i);if(node[3])node[3](d);
     }
     if(path.special){
@@ -10019,7 +10162,7 @@ function applyTalents(d){
 }
 function treeHas(id){
   var p=VOCATION_PATHS[treeClass()][Math.floor(id/PATH_SIZE)];
-  return !!(player.paths[p[0]]&(1<<(id%PATH_SIZE)));
+  return hasTalent(p,id%PATH_SIZE);
 }
 function treeOpen(id,has){
   var i=id%PATH_SIZE,base=id-i;
@@ -10043,9 +10186,9 @@ function treeCanRefund(id){
 }
 function pathReason(path,i){
   var mask=player.paths[path[0]]||0,id=path.sector*PATH_SIZE+i;
-  if(mask&(1<<i)){
+  if(hasTalent(path,i)){
     if(!playerInCity())return "Volte à cidade para devolver pontos.";
-    var school=schoolAt(path.sector,i===5?30:i===9?31:-1);
+    var school=schoolAt(path.sector,i===5?PATH_SIZE:i===9?PATH_SIZE+1:-1);
     if(school&&schoolKnown(school))return "Devolva a especialização "+CLASSES[school].name+" primeiro.";
     if(!treeCanRefund(id))return "Esta escolha sustenta outra habilidade.";
   }else{
@@ -10078,7 +10221,8 @@ function chooseTalent(arg,apply){
   if(parts.length!==2||!p||!Number.isInteger(i)||i<0||i>=PATH_SIZE)return;
   activeTreeNode=parts;
   if(apply&&!pathReason(p,i)){
-    player.paths[p[0]]=(player.paths[p[0]]||0)^(1<<i);
+    var word=talentWord(p,i);
+    player.paths[word]=(player.paths[word]||0)^(1<<(i%30));
     if(p[0]==="cura")player.healCount=0;
     if(p[0]==="suporte")player.wardUntil=0;
     recalcStats();updateHUD();sfx("buy");
@@ -10106,98 +10250,151 @@ var PATH_ICONS={
  mark:"M12 1 20 6V16L12 23 4 16V6Z M8 13 12 6 16 13 12 17Z"
 };
 function talentIcon(path,k){
-  var key=k>=24?bridgeNode(path,k)[1]:k===23?"crown":k===21?"sorte":k===22?"aparar":k>=10?path.studies[k-10]:
+  var key=k>=30?studyNode(path,k)[1]:k>=24?bridgeNode(path,k)[1]:k===23?"crown":k===21?"sorte":k===22?"aparar":k>=10?path.studies[k-10]:
     [0,5,9].includes(k)?"mark":path[3].split(" ")[k<5?k-1:k-2];
   return '<svg class="talentIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+PATH_ICONS[key]+'"/></svg>';
 }
 // O mapa inteiro é desenhado ao abrir a aba. Arrastar e ampliar só mudam a transformação.
 var atlasView={x:0,y:0,z:0,query:""};
+function atlasPoint(p,x,y){
+  var a=p*2*Math.PI/5,c=Math.cos(a),s=Math.sin(a);
+  return [Math.round(x*c+y*s),Math.round(x*s-y*c)];
+}
 function starXY(p,i){
-  var polar=i===30?[226,36]:i===31?[487,36]:PATH_LAYOUT[i];
-  var r=polar[0],a=(p*72+polar[1])*Math.PI/180;
-  return [Math.round(r*Math.sin(a)),Math.round(-r*Math.cos(a))];
+  var pos=i===PATH_SIZE?[204,363]:i===PATH_SIZE+1?[129,738]:PATH_LAYOUT[i];
+  return atlasPoint(p,pos[0],pos[1]);
+}
+// Projeta o caminho mais curto segundo os mesmos vínculos usados na compra.
+// A compra continua individual, inclusive nos votos mutuamente exclusivos.
+function talentTrail(target){
+  var pending=new Set(),ready=new Map();
+  function trace(id){
+    if(ready.has(id))return ready.get(id);
+    if(pending.has(id))return null;
+    if(treeHas(id))return [];
+    var k=id%PATH_SIZE,base=id-k;
+    if((k===21&&treeHas(base+22))||(k===22&&treeHas(base+21)))return null;
+    pending.add(id);
+    var best=k===0?[]:null;
+    PATH_GRAPH[id].forEach(function(from){
+      var list=trace(from);
+      if(list&&(!best||best.length>list.length))best=list;
+    });
+    pending.delete(id);
+    if(!best)return null;
+    if(k===9||k===21||k===22){
+      var required=trace(base+(k===9?5:14));
+      if(!required)return null;
+      best=Array.from(new Set(required.concat(best)));
+    }
+    var route=best.concat(id);ready.set(id,route);return route;
+  }
+  return trace(target)||[];
 }
 function talentTreeHtml(){
   var paths=VOCATION_PATHS[treeClass()],p=activeTreeNode[0],i=activeTreeNode[1],path=paths[p];
   var school=schoolAt(p,i);
   if(!school&&i>=PATH_SIZE)i=0;
   var node=school?[CLASSES[school].name,null,SCHOOL_DATA[school][1]]:pathNode(path,i);
-  var learned=school?schoolKnown(school):treeHas(p*PATH_SIZE+i),why=school?schoolReason(p,i,school):pathReason(path,i),points=pathPoints();
-  var svg='<svg width="2000" height="2000" viewBox="-1000 -1000 2000 2000" aria-hidden="true">'+
-    '<defs><radialGradient id="mist"><stop stop-color="currentColor" stop-opacity=".23"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>';
-  for(var j=0;j<320;j++){
-    svg+='<circle cx="'+Math.floor(hash(j,41)*2000-1000)+'" cy="'+Math.floor(hash(j,37)*2000-1000)+'" r="'+(j%6===0?2:1)+'" fill="#e2efff" opacity=".42"/>';
+  var learned=school?schoolKnown(school):hasTalent(path,i),why=school?schoolReason(p,i,school):pathReason(path,i),points=pathPoints();
+  var target=p*PATH_SIZE+(school?(i===PATH_SIZE?5:9):i),route=talentTrail(target),trail=new Set(route);
+  var svg='<svg width="4600" height="4600" viewBox="-2300 -2300 4600 4600" aria-hidden="true"><defs>'+
+    '<radialGradient id="mist"><stop stop-color="currentColor" stop-opacity=".19"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="solar"><stop stop-color="#ffe9b1"/><stop offset=".16" stop-color="#c8924f"/><stop offset=".37" stop-color="#654223"/><stop offset=".87" stop-color="#101620"/><stop offset="1" stop-color="#8b6036"/></radialGradient></defs>';
+  function ring(x,y,r,col,w,dash){
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
   }
-  [70,98,269,320,350,456,613,658,692,866,900].forEach(function(r){
-    svg+='<circle r="'+r+'" fill="none" stroke="#bba982" stroke-width="2" opacity=".23" stroke-dasharray="'+(r%2?'2 7':'none')+'"/>';
+  [105,385,536,552,762,1180,1398,1428,1882,2090,2110,2140].forEach(function(r,j){
+    svg+=ring(0,0,r,'#b794604a',j===10?12:2,j%3===1?'3 16':'');
   });
-  var stars='',nav='';
+  var stars='',nav='',edges='',names='';
   function line(a,b,bridge){
     var A=starXY(Math.floor(a/PATH_SIZE),a%PATH_SIZE),B=starXY(Math.floor(b/PATH_SIZE),b%PATH_SIZE);
-    var lit=treeHas(a)&&treeHas(b),near=a===p*PATH_SIZE+i||b===p*PATH_SIZE+i;
-    var d='M'+A.join(' ')+(bridge?' A'+PATH_LAYOUT[a%PATH_SIZE][0]+' '+PATH_LAYOUT[a%PATH_SIZE][0]+' 0 0 1 ':' L')+B.join(' ');
-    svg+='<path d="'+d+'" fill="none" stroke="'+(lit?'#ffdb8d':near?'#fef6d4':bridge?'#ac905e':'#718497')+'" stroke-width="'+(lit?9:near?6:4)+'"/>';
+    var lit=treeHas(a)&&treeHas(b),near=(trail.has(b)&&(treeHas(a)||trail.has(a)))||(bridge&&trail.has(a)&&(treeHas(b)||trail.has(b)));
+    var inner=b%PATH_SIZE,arc='';
+    if(bridge){
+      var radius=inner>=15&&inner!==6?1415:542;
+      arc=' A'+radius+' '+radius+' 0 0 1 ';
+    }else if(inner>=30&&(inner-30)%9!==0){
+      var ringIndex=Math.floor((inner-30)/9),r=PATH_CIRCLES[ringIndex][2];
+      arc=' A'+r+' '+r+' 0 0 '+(((inner-30)%9<5)===(ringIndex%2===0)?1:0)+' ';
+    }
+    var d='M'+A.join(' ')+(arc||' L')+B.join(' ');
+    edges+='<path d="'+d+'" stroke="'+(lit?'#ffce72':near?'#9de8e4':bridge?'#aa8354':'#81745e')+'" stroke-width="'+(lit?11:near?8:4)+'" fill="none"/>';
   }
   paths.forEach(function(branch,s){
-    var tone=PATH_COLORS[s],rot=s*72,base=s*PATH_SIZE;
-    var label=starXY(s,23).map(function(v){return Math.round(v*1.105)});
-    svg+='<g transform="rotate('+rot+')"><ellipse cy="-482" rx="232" ry="497" color="'+tone+'" fill="url(#mist)"/>'+
-      '<path d="M0 -100 L0 -45 M0 -872 Q-370 -540 0 -60 Q370 -540 0 -872Z" stroke="'+tone+'" stroke-width="3" fill="none" opacity=".42"/>'+
-      '<path d="M0 -63 L-18 -24 L-52 -17 L-25 9 L-32 44 L0 28 L32 44 L25 9 L52 -17 L18 -24Z" fill="none" stroke="#d6b16b" stroke-width="2"/></g>'+
-      '<text text-anchor="middle" x="'+label[0]+'" y="'+(label[1]+(s===1||s===4?-40:10))+'" fill="'+tone+'">'+branch[2]+'</text>';
-    nav+='<button style="--tone:'+tone+'" data-focus="'+s+'" aria-pressed="'+(p===s)+'">'+branch[2]+'<span>'+pathSpent(player.paths[branch[0]])+' / '+(PATH_SIZE-1)+'</span></button>';
+    var tone=PATH_COLORS[s],base=s*PATH_SIZE;
+    var label=atlasPoint(s,0,2040);
+    svg+='<g transform="rotate('+s*72+')"><ellipse cy="-1170" rx="816" ry="1060" color="'+tone+'" fill="url(#mist)"/>'+
+      '<path d="M0 -146V-76 M-152 -517Q-330 -960 0 -1910Q330 -960 152 -517" stroke="#c3a76c50" stroke-width="3" fill="none"/>';
+    PATH_CIRCLES.forEach(function(c){
+      svg+=ring(c[0],-c[1],c[2]-31,'#bb9c633d',3)+ring(c[0],-c[1],c[2]-43,'#bb9c6357',6,'2 11');
+    });
+    svg+='</g>';
+    names+='<text text-anchor="middle" x="'+label[0]+'" y="'+label[1]+'" fill="'+tone+'">'+branch[2]+'</text>';
+    nav+='<button style="--tone:'+tone+'" data-focus="'+s+'" aria-pressed="'+(p===s)+'">'+branch[2]+'</button>';
     PATH_LINKS.forEach(function(parents,k){parents.forEach(function(l){line(base+l,base+k,false)})});
-    [30,31].forEach(function(index){
+    [PATH_SIZE,PATH_SIZE+1].forEach(function(index){
       var id=schoolAt(s,index);if(!id)return;
-      var a=starXY(s,index===30?5:9),b=starXY(s,index),known=schoolKnown(id);
-      var name=CLASSES[id].name,title=name+' · '+SCHOOL_DATA[id][1];
-      svg+='<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="'+(known?'#ffdc89':'#c99355')+'" stroke-dasharray="6 5" stroke-width="4"/>';
+      var a=starXY(s,index===PATH_SIZE?5:9),b=starXY(s,index),known=schoolKnown(id);
+      var title=CLASSES[id].name+' · '+SCHOOL_DATA[id][1];
+      edges+='<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="'+(known?'#ffdc89':'#c99355')+'" stroke-dasharray="7 5" stroke-width="5"/>';
       stars+='<button class="star schoolStar'+(known?' owned':schoolReason(s,index,id)?'':' available')+'" data-act="talentPick" data-arg="'+s+'/'+index+'" aria-pressed="'+(p===s&&i===index)+'" aria-label="'+title+'" title="'+title+'" style="--tone:'+tone+';left:'+b[0]+'px;top:'+b[1]+'px">'+
         '<svg class="talentIcon" viewBox="0 0 24 24"><path d="'+PATH_ICONS[SCHOOL_DATA[id][0]]+'"/></svg></button>';
     });
     for(var k=0;k<PATH_SIZE;k++){
       var info=pathNode(branch,k),pos=starXY(s,k),owned=treeHas(base+k),key=s+'/'+k;
-      var label=branch[2]+' · '+info[0]+' · Nv. '+PATH_LEVELS[k]+' · '+info[2];
+      var title=branch[2]+' · '+info[0]+' · Nv. '+PATH_LEVELS[k]+' · '+info[2],stat=keyStat(branch,k);
       var cls=owned?' owned':!pathReason(branch,k)?' available':'';
-      if([0,5,9,14,21,22,23,25,28].includes(k))cls+=' major';
+      if(stat)cls+=' major';
       if(k===23)cls+=' crown';
       if(k===25||k===28)cls+=' junction';
-      stars+='<button class="star pathOrb'+cls+'" data-act="talentPick" data-arg="'+key+'" aria-pressed="'+(s===p&&i===k)+'" title="'+label+'" aria-label="'+label+(owned?' · Aprendida':'')+'" style="--tone:'+tone+';left:'+pos[0]+'px;top:'+pos[1]+'px">'+talentIcon(branch,k)+'</button>';
+      if(trail.has(base+k))cls+=' planned';
+      stars+='<button class="star pathOrb'+cls+'" data-act="talentPick" data-arg="'+key+'" aria-pressed="'+(s===p&&i===k)+'" title="'+title+'" aria-label="'+title+(owned?' · Aprendida':'')+'" style="--tone:'+tone+';left:'+pos[0]+'px;top:'+pos[1]+'px">'+talentIcon(branch,k)+'</button>';
     }
   });
   PATH_BRIDGES.forEach(function(pair){line(pair[0],pair[1],true)});
-  svg+='<circle r="26" fill="#162738" stroke="#edcf81" stroke-width="4"/><path fill="#ffe6ae" d="M0 -24L6 -6L21 0L6 6L0 24L-6 6L-21 0L-6 -6Z"/></svg>';
-  return '<div class="skyMap"><div class="skyField">'+svg+stars+'</div><div class="skyBar">'+
+  svg+=edges+names+'<circle r="88" fill="url(#solar)" stroke="#f2c887" stroke-width="4"/>';
+  for(var j=0;j<16;j++)svg+='<path transform="rotate('+j*22.5+')" d="M0 -18L-10 -30L0 '+(j%2?'-65':'-95')+'L10 -30Z" fill="#e6bb79" stroke="#8a652e" stroke-width="2"/>';
+  svg+=ring(0,0,39,'#f4d397',3)+'</svg>';
+  var gain=keyStat(path,i,school),statName=gain&&ATTRS.find(function(a){return a.id===gain}).name;
+  var first=route[0],step=route.length>1||school&&route.length;
+  var action=(school&&learned?'<button data-act="openSchool" data-arg="'+school+'">Abrir caminhos</button>':'')+
+    (step?'<button data-step="'+Math.floor(first/PATH_SIZE)+'/'+(first%PATH_SIZE)+'">Primeiro passo · '+(route.length+(school?1:0))+' pts</button>':'')+
+    '<button data-act="talentApply" data-arg="'+p+'/'+i+'"'+(why?' disabled':'')+'>'+(learned?'Devolver ponto':'Aprender · 1 pt')+'</button>';
+  return '<div class="skyMap"><div class="skyField">'+svg+stars+'</div>'+
+    '<div class="mapTools">'+schoolControls()+'<div><input class="mapSearch" type="search" aria-label="Buscar talento ou efeito" placeholder="Buscar habilidade"><span class="skyResults" aria-live="polite"></span></div></div>'+
+    '<div class="skyList">'+nav+'</div><div class="skyBar">'+
     '<button data-zoom="out" aria-label="Afastar">−</button><button data-zoom="in" aria-label="Aproximar">+</button>'+
     '<button data-zoom="fit" aria-label="Ver toda a árvore" title="Ver toda a árvore">⤢</button><button data-zoom="focus" aria-label="Centralizar seleção" title="Centralizar seleção">◎</button></div>'+
-    '<span class="skyHelp">Arraste para mover · Role para ampliar</span></div>'+
-    '<aside class="skyPane"><h3>'+(treeClass()===player.cls?'Especializações':'Caminhos')+'</h3>'+schoolControls()+'<small>Nível '+player.level+' &nbsp; ✦ &nbsp; '+points+(points===1?' ponto livre':' pontos livres')+'</small>'+
-    '<input class="mapSearch" type="search" aria-label="Buscar talento ou efeito" placeholder="Buscar talento ou efeito"><small class="skyResults" aria-live="polite"></small>'+
-    '<div class="skyList">'+nav+'</div><section class="skyInfo pathInfo" aria-live="polite" style="--tone:'+PATH_COLORS[p]+'"><small>'+
-    path[2]+(school?' · Especialização':i>=24?' ↔ '+paths[(p+1)%5][2]:i===23?' · Coroa':i>=10?' · Maestria':'')+' · Nv. '+(school?(i===30?14:30):PATH_LEVELS[i])+(learned?' · Aprendida':'')+'</small><b>'+node[0]+'</b>'+node[2]+
-    (school&&learned?'<button data-act="openSchool" data-arg="'+school+'">Abrir caminhos</button>':'')+
-    (why?'<em>'+why+'</em>':'')+'<button data-act="talentApply" data-arg="'+p+'/'+i+'"'+(why?' disabled':'')+'>'+(learned?'Devolver ponto':'Aprender · 1')+'</button></section>'+
-    '<small>Ganhe 1 ponto a cada 2 níveis. Os 45 pontos são compartilhados. Selecione uma especialização acima para localizá-la. Os arcos dourados ligam caminhos. Escolha um voto por caminho. Devolva pontos na cidade.</small></aside>';
+    '<div class="skyActions">'+(why?'<em>'+why+'</em>':'')+action+'</div></div>'+
+    '<aside class="skyPane"><div class="freePoints"><strong>'+points+'</strong> '+(points===1?'ponto disponível':'pontos disponíveis')+'</div>'+
+    '<section class="skyInfo pathInfo" aria-live="polite" style="--tone:'+PATH_COLORS[p]+'">'+
+    '<div class="nodeMedal">'+(school?'<svg class="talentIcon" viewBox="0 0 24 24"><path d="'+PATH_ICONS[SCHOOL_DATA[school][0]]+'"/></svg>':talentIcon(path,i))+'</div>'+
+    '<b>'+node[0]+'</b><p>'+node[2]+'</p>'+
+    (gain?'<div class="statGift"><small>Atributo da habilidade-chave</small><strong>+1 '+statName+'</strong></div>':'')+
+    '</section></aside>';
 }
 function wireAtlas(){
   var map=document.querySelector('.skyMap'),field=map.querySelector('.skyField'),v=atlasView;
-  function fit(){return Math.max(.1,Math.min(map.clientWidth,map.clientHeight-54)/1980)}
+  function fit(){return Math.max(.08,Math.min(map.clientWidth-44,map.clientHeight-104)/4310)}
   function paint(){
-    v.z=Math.max(fit(),Math.min(2,v.z));
-    v.x=Math.max(-920*v.z,Math.min(920*v.z,v.x));
-    v.y=Math.max(-920*v.z,Math.min(920*v.z,v.y));
+    v.z=Math.max(fit(),Math.min(1.9,v.z));
+    v.x=Math.max(-2100*v.z,Math.min(2100*v.z,v.x));
+    v.y=Math.max(-2100*v.z,Math.min(2100*v.z,v.y));
     field.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.z+')';
+    field.classList.toggle('wide',v.z<.31);
   }
   function focus(p,i){
     var xy=starXY(p,i);
-    v.fitMode=false;v.z=Math.max(1.12,v.z);v.x=-xy[0]*v.z;v.y=-xy[1]*v.z;paint();
+    v.fitMode=false;v.z=Math.max(.88,v.z);v.x=-xy[0]*v.z;v.y=-xy[1]*v.z;paint();
   }
   function zoom(f,x,y){
-    v.fitMode=false;var z=Math.max(fit(),Math.min(2,v.z*f));
+    v.fitMode=false;var z=Math.max(fit(),Math.min(1.9,v.z*f));
     v.x=x+(v.x-x)*z/v.z;v.y=y+(v.y-y)*z/v.z;v.z=z;paint();
   }
-  // Ao girar o celular, mantenha a visão geral enquadrada.
-  if(v.fitMode!==false){v.z=fit();v.y=-14;v.x=0}
+  if(!v.z){v.fitMode=false;v.z=Math.max(.27,Math.min(map.clientWidth/3000,map.clientHeight/2210));v.y=0;v.x=0}
+  if(v.fitMode){v.z=fit();v.y=-8;v.x=0}
   paint();
   if(typeof ResizeObserver!=="undefined"){
     var observer=new ResizeObserver(function(){
@@ -10213,7 +10410,7 @@ function wireAtlas(){
   };
   var touches=new Map(),drag=false;
   map.onpointerdown=function(e){
-    if(e.button!==0||e.target.closest('.skyBar'))return;
+    if(e.button!==0||e.target.closest('.skyBar,.skyList,.mapTools,.skyActions'))return;
     if(!touches.size)drag=false;
     touches.set(e.pointerId,[e.clientX,e.clientY]);
     if(touches.size>1)drag=true;
@@ -10236,7 +10433,7 @@ function wireAtlas(){
   map.addEventListener('click',function(e){
     var btn=e.target.closest('button');if(!btn)return;
     var action=btn.dataset.zoom;
-    if(action==='fit'){v.fitMode=true;v.x=0;v.y=-14;v.z=fit();paint()}
+    if(action==='fit'){v.fitMode=true;v.x=0;v.y=-8;v.z=fit();paint()}
     else if(action==='focus')focus(activeTreeNode[0],activeTreeNode[1]);
     else if(action)zoom(action==='in'?1.4:1/1.4,0,0);
     else if(drag&&e.detail){e.stopPropagation();drag=false}
@@ -10245,7 +10442,8 @@ function wireAtlas(){
   document.querySelector('.skyList').onclick=function(e){
     var el=e.target.closest('button');if(!el)return;
     var s=Number(el.dataset.focus);
-    focus(s,0);chooseTalent(s+'/0',false);
+    v.fitMode=false;v.z=Math.max(.21,Math.min(map.clientHeight/2160,map.clientWidth/2080));
+    var center=starXY(s,12);v.x=-center[0]*v.z;v.y=-center[1]*v.z;chooseTalent(s+'/0',false);
   };
   var picker=document.querySelector('.schoolPicker');
   picker.onchange=function(){
@@ -10271,9 +10469,14 @@ function wireAtlas(){
   input.onkeydown=function(e){
     if(e.key!=='Escape')e.stopPropagation();
     if(e.key==='Enter'){
-      var hit=field.querySelector('.match');
-      if(hit){e.preventDefault();focus.apply(null,hit.dataset.arg.split('/').map(Number));hit.click()}
+      var hits=Array.from(field.querySelectorAll('.match')),at=hits.findIndex(function(el){return el.getAttribute('aria-pressed')==='true'});
+      var hit=hits[(at+1)%hits.length];
+      if(hit){e.preventDefault();focus.apply(null,hit.dataset.arg.split('/').map(Number));hit.click();document.querySelector('.mapSearch').focus()}
     }
+  };
+  var step=map.querySelector('[data-step]');
+  if(step)step.onclick=function(){
+    var key=step.dataset.step;focus.apply(null,key.split('/').map(Number));chooseTalent(key,false);
   };
   input.oninput();
   field.onfocusin=function(e){if(e.target.matches('.star:focus-visible'))focus.apply(null,e.target.dataset.arg.split('/').map(Number))};
@@ -10487,7 +10690,8 @@ function priceWithDiscount(p){return p} /* rodada73: preco de loja = sugerido do
 
 /* stats derivados completos (substitui a versão simples) */
 function recalcStats(){
-  var a=player.attrs,w=weaponById(player.weaponId),cls=CLASSES[player.cls];
+  var bonus=treeAttributes(),a=Object.assign({},player.attrs),w=weaponById(player.weaponId),cls=CLASSES[player.cls];
+  Object.keys(bonus).forEach(function(key){a[key]=(a[key]||0)+bonus[key]});
   if(!weaponLevelOK(w)){player.weaponId="desarmado73";w=weaponById(player.weaponId)}
   var oldMaxHp=player.maxHp||0,oldMaxMp=player.maxMp||0;
   var hiddenDef=player.hidden&&player.hidden.pele.unlocked?Math.min(8,player.hidden.pele.val*0.15):0;
@@ -10544,6 +10748,7 @@ function recalcStats(){
   var maxAttr=0;ATTRS.forEach(function(at){maxAttr=Math.max(maxAttr,a[at.id]||0)});
   d.extreme=maxAttr>=24;
   if(d.extreme)d.damage=Math.round(d.damage*1.12);
+  d.treeBonus=bonus;
   applyTalents(d);
   player.derived=d;player.maxHp=d.maxHp;player.maxMp=d.maxMp;player.maxStamina=d.maxStamina;
   // Só a progressão básica recupera pontos. O limite final inclui os bônus de equipamento.
@@ -11325,7 +11530,8 @@ function refreshAttrUI(){
     "Sem pontos sobrando. Cada nível dá <b>"+POINTS_PER_LEVEL+" pontos</b>. Ponto não usado fica guardado.";
   ATTRS.forEach(function(at){
     var v=document.getElementById("aval_"+at.id);
-    if(v)v.innerHTML=(player.attrs[at.id]||0)+((attrPending[at.id]||0)>0?
+    var gift=(player.derived.treeBonus||{})[at.id]||0;
+    if(v)v.innerHTML=(player.attrs[at.id]||0)+(gift?' <span title="Da árvore de habilidades" style="color:#e5c783">+'+gift+"</span>":"")+((attrPending[at.id]||0)>0?
       ' <span class="pend">+'+attrPending[at.id]+"</span>":"");
     var plus=document.getElementById("aplus_"+at.id);
     if(plus)plus.disabled=left<=0;
