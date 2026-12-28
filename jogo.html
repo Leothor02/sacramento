@@ -8215,10 +8215,10 @@ var BEAST_TALES={
 function discoverCreature(m){
   if(m._eggSaid||!player)return;
   m._eggSaid=true;
-  var key=m.sewer?"canal-"+(m.boss?"boss":m.type):m.unique||m.boss?m.name:m.type;
+  var key=m.sewer?"canal-"+(m.boss?(m.type==="turtle"?"boss":m.name):m.type):m.unique||m.boss?m.name:m.type;
   var book=player.sightings||(player.sightings=Object.create(null));
   if(book[key])return;
-  var line=m.sewer?SEWER_TALES[m.boss?"boss":m.type]:m.egg;
+  var line=m.sewerWard?m.sewerWard.note:m.sewer?SEWER_TALES[m.type]:m.egg;
   if(!line)return;
   var name=m.boss||m.sewer||!MOB_TYPES[m.type]?m.name:MOB_TYPES[m.type].name;
   book[key]={name:name,note:line,hp:m.frontierHp||0,dmg:m.frontierDamage||0};
@@ -10846,8 +10846,48 @@ var MAIN_POOLS=[
  ["abysslord2"],["abyssmonarch"],["abyssmonarch"],["abysslord"],["abysslord"]];
 /* As galerias municipais não contam para o portal da campanha. */
 var sewerEntrances=[];
+// O tema da cidade acompanha a grade, a água, o guardião e o relato no bestiário.
+// Não use o índice da cidade aqui: Porto não é o primeiro item de CITIES.
+var SEWER_WARDS={
+  port:{room:"Casa das Bombas",type:"turtle",name:"Casco de Bronze",water:"#459da8",
+    note:SEWER_TALES.boss},
+  plain:{room:"Fosso da Coroa",type:"rat",name:"Rato do Selo Real",water:"#4d9590",
+    coat:"#644045",trim:"#e5bb57",crest:"crown",
+    note:"Achou um anel de sinete no fosso. Agora convoca a corte toda vez que encontra uma migalha."},
+  snow:{room:"Degelo do Paço",type:"snake",name:"Serpente de Geada",water:"#508ab1",
+    coat:"#5593be",trim:"#adeaff",crest:"ice",
+    note:"Dorme num relógio de gelo. Cada bote seu adianta em uma hora a chegada do inverno."},
+  egypt:{room:"Cisterna do Sol",type:"boilerbeetle",name:"Escaravelho do Meio-Dia",water:"#358e97",
+    coat:"#225e89",trim:"#ffc557",crest:"sun",
+    note:"Ofereceram o trono a quem devolvesse o sol ao palácio. Ele trouxe o disco dourado do relógio da praça."},
+  forge:{room:"Sangria das Forjas",type:"roach",name:"Barata das Escórias",water:"#597e82",
+    coat:"#81312b",trim:"#ff8c47",crest:"furnace",
+    note:"Dois tubos de fornalha, seis pernas e nenhum freio. Os ferreiros perderam as apostas na primeira curva."},
+  mine:{room:"Sumidouro de Obsidiana",type:"boilerbeetle",name:"Besouro de Vidro Negro",water:"#586d97",
+    coat:"#483758",trim:"#c790fb",crest:"glass",
+    note:"Traz no dorso uma coleção de estilhaços. Em cada reflexo, uma versão diferente da cidade."},
+  elf:{room:"Aqueduto das Folhas",type:"snake",name:"Naja dos Salgueiros",water:"#4b9776",
+    coat:"#317359",trim:"#b2d870",crest:"leaf",
+    note:"A única regente do aqueduto. Basta abrir o capuz e os sapos começam o segundo ato."},
+  dwarf:{room:"Poço dos Rebites",type:"rat",name:"Rato da Última Mina",water:"#3b8f8c",
+    coat:"#574733",trim:"#ffb356",crest:"miner",
+    note:"Trabalhou vinte anos cavando um atalho até a despensa. Saiu do outro lado da mesma porta."},
+  giant:{room:"Galeria dos Titãs",type:"boilerbeetle",name:"Besouro Quebra-Rocha",water:"#607e9b",
+    coat:"#6b6c80",trim:"#e8c696",crest:"tusks",
+    note:"Uma das pedras que carrega tem uma espada cravada. Ninguém conseguiu convencer o besouro a parar."},
+  tiny:{room:"Veio de Seiva",type:"roach",name:"Barata das Esporas",water:"#709344",
+    coat:"#706244",trim:"#e9ee87",crest:"fungus",
+    note:"Seu jardim ambulante já ganhou três concursos de cogumelos. Na entrega dos prêmios, o jardim fugiu."},
+  toy:{room:"Canal da Corda Bamba",type:"rat",name:"Rato de Corda",water:"#538aa9",
+    coat:"#465384",trim:"#ffae60",crest:"clock",
+    note:"A chave gira quando ouve uma caixa de música. Os relojoeiros suspeitam que seja o maestro."},
+  orc:{room:"Vala das Presas",type:"roach",name:"Barata Ferrão de Guerra",water:"#507e73",
+    coat:"#5c4331",trim:"#ec976e",crest:"spikes",
+    note:"Liderava o desfile dos campeões até arrancar as pontas da cerca e levar a cerca inteira como troféu."}
+};
 function registerSewers(){
   sewerEntrances=CITIES.map(function(city){
+    var ward=SEWER_WARDS[city.theme];
     var cx=Math.floor(city===PORTO?SPAWN.x/TILE:city.x);
     var cy=Math.floor(city===PORTO?SPAWN.y/TILE:city.y);
     // Grade nivelada com a rua e um tile livre para cada lado.
@@ -10865,7 +10905,7 @@ function registerSewers(){
         if(Math.max(Math.abs(j),Math.abs(k))!==r||!clear(cx+k,cy+j))continue;
         var d={id:"sewer-"+city.theme+"-"+city.x+"-"+city.y,sewer:true,
           name:"Esgotos de "+city.name,x:cx+k+0.5,y:cy+j+0.5,theme:"sewer",
-          floors:3,level:1,boss:"Casco de Bronze"};
+          floors:city===PORTO?2:1,level:1,boss:ward.name,ward:ward};
         interactables.push({x:d.x*TILE,y:d.y*TILE,kind:"sewer",data:d,label:"Examinar grade · "+d.name});
         return d;
       }
@@ -10876,7 +10916,9 @@ function registerSewers(){
 // A planta depende da cidade e do nível. Cada nó tem uma rota de volta.
 // As pontes entre ramos criam atalhos sem abrir salões retangulares.
 function populateSewer(zone){
-  var d=dungeon,f=d.floor,nx=8+f,ny=6+f,seed=(d.def.x*92821+d.def.y*33461+f*76543)>>>0;
+  var d=dungeon,f=d.floor,large=d.maxFloor>1;
+  // Porto: 20 junções no coletor e 15 nas bombas. As demais têm 6 em um só piso.
+  var nx=large?5:3,ny=large?(f===1?4:3):2,seed=(d.def.x*92821+d.def.y*33461+f*76543)>>>0;
   function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   function pick(a){return a[Math.floor(random()*a.length)]}
   var nodes=[],edges=[],gap=14,pad=8;
@@ -10884,7 +10926,7 @@ function populateSewer(zone){
   d.open=new Uint8Array(d.w*d.h);
   d.canal=new Uint8Array(d.w*d.h);
   d.bridges=new Uint8Array(d.w*d.h);
-  d.themeName=["Coletores de chuva","Cisternas de cobre","Casa das bombas"][f-1];
+  d.themeName=f===d.maxFloor?d.def.ward.room:"Coletores de chuva";
   for(var i=0;i<nx*ny;i++){
     nodes.push({x:pad+(i%nx)*gap,y:pad+Math.floor(i/nx)*gap,near:[],links:[]});
   }
@@ -10903,7 +10945,7 @@ function populateSewer(zone){
   }
   nodes.forEach(function(n){
     n.near.forEach(function(b){
-      if((b.y>n.y||b.x>n.x)&&!n.links.includes(b)&&random()<.16)join(n,b);
+      if((b.y>n.y||b.x>n.x)&&!n.links.includes(b)&&random()<(large?.24:.35))join(n,b);
     });
   });
   var queue=[start];start.dist=0;
@@ -10959,8 +11001,9 @@ function populateSewer(zone){
   // Cobrir por distância real no labirinto, inclusive becos sem saída.
   // Uma sala vazia sempre tem uma vizinha ocupada. Preserve as escadas.
   queue.slice(1,-1).forEach(function(n){
-    if(n.dist>1&&n.links.length>1&&n.links.some(function(b){return b.occupied}))return;
-    var c=n.dist<=2?creatures[0]:n.dist<=4?pick(creatures.slice(0,3)):pick(creatures);
+    if(large&&n.dist>1&&n.links.length>1&&n.links.some(function(b){return b.occupied}))return;
+    var c=large&&f===1&&n.dist===1?creatures[0]:
+      large&&f===1&&n.dist<=3?pick(creatures.slice(0,4)):pick(creatures);
     var side=pick([-1,1]),r=MOB_TYPES[c[0]].r;
     // O casco é mais largo que meia casa. Teste a criatura inteira nas margens.
     var spot=[[side,0],[0,side],[-side,0],[0,-side],[side,side],[0,0]].find(function(delta){
@@ -10972,8 +11015,15 @@ function populateSewer(zone){
   });
   // Uma sentinela em todo nível, exceto a câmara final, reservada ao chefe.
   if(f===d.maxFloor){
-    var boss=inhabitant(["turtle",d.def.boss,4,.75],end,-2);
-    boss.boss=true;boss.r=27;
+    var ward=d.def.ward;
+    var boss=inhabitant([ward.type,d.def.boss,large?5:4,large?.85:.8],end,-2);
+    boss.boss=true;boss.r=27;boss.sewerWard=ward;
+    // Um inseto comum tem menos da metade da vida de uma tartaruga.
+    // Preserve o bônus de distância aplicado por inhabitant.
+    if(!large){
+      boss.hp=boss.maxHp=Math.round(boss.maxHp*210/MOB_TYPES[ward.type].hp);
+      boss.color=ward.coat;
+    }
   }else inhabitant(creatures[4],end,-2);
 }
 // Busca local compartilhada entre perseguidores, uma vez por casa do herói.
@@ -11056,6 +11106,7 @@ function dungeonScale(d,floor){
 }
 function enterDungeon(d){if(typeof showZoneLoading==="function")showZoneLoading("🕳️ "+d.name,"Outra área: descarregando a superfície e carregando a masmorra…");enterDungeonFloor(d,1,true,"down")}
 function enterDungeonFloor(d,floor,fromSurface,dir){
+  if(d.sewer&&(!Number.isInteger(floor)||floor<1||floor>d.floors))return;
   if(fromSurface){if(floor!==1)throw new Error("Masmorra: entrada da superfície só no andar -1")}
   else if(dungeon&&dungeon.def===d)assertLevelDelta(-dungeon.floor,-floor,d.name);
   if(fromSurface)returnPos={x:player.x,y:player.y};
@@ -11108,7 +11159,7 @@ function enterDungeonFloor(d,floor,fromSurface,dir){
     player.x=(dir==="up"?dungeon.downX-3:dungeon.upX+3)*TILE;
     player.y=(dir==="up"?dungeon.downY:dungeon.upY)*TILE;
     lockStairTrigger();
-    toast("−"+floor+" · "+dungeon.themeName,"Turquesa para subir · "+(floor===dungeon.maxFloor?"Procure o Casco de Bronze":"Laranja para descer"));
+    toast("−"+floor+" · "+dungeon.themeName,"Turquesa para subir · "+(floor===dungeon.maxFloor?"Chefe · "+d.boss:"Laranja para descer"));
     if(typeof snapCamera==="function")snapCamera();
     updateHUD();return;
   }
@@ -15960,8 +16011,10 @@ function doInteract(){
   if(it.kind==="sewer"||(dungeon&&dungeon.def.sewer&&(it.kind==="dungeonup"||it.kind==="dungeondown"))){
     if(player.dead||player.elev>0.35||player.j72&&(player.j72.air||player.j72.dodge||player.j72.water==="funda"))return;
     if(it.kind==="sewer"){
-      showDialog(it.data.name,"Galeria municipal · 3 níveis",
-        "<p>Os canais de chuva levam às cisternas. Entre ratos, baratas e cobras, encontre a Casa das Bombas e derrote <b>Casco de Bronze</b> para obter um Núcleo de bronze.</p><p>Acompanhe o mapa enquanto explora. As escadas laranja levam mais fundo. As turquesa levam de volta à rua.</p>",
+      var d=it.data;
+      showDialog(d.name,d.floors===1?d.ward.room+" · 1 nível":"Coletores e bombas · 2 níveis",
+        "<p>"+(d.floors===1?"Galeria curta, com uma só escada. ":"Siga os coletores até a escada laranja. Ela desce à Casa das Bombas. ")+
+        "Derrote <b>"+d.boss+"</b> para obter um Núcleo de bronze e abrir o baú da comporta.</p><p>Use as pontes de madeira para cruzar a água. As escadas turquesa levam de volta à rua.</p>",
         [{label:"Descer pela grade",primary:true,fn:function(){
           if(player.zone==="world"&&!player.dead&&dist(player,it)<68)enterDungeon(it.data);
         }},{label:"Ficar na rua"}]);
@@ -33575,6 +33628,7 @@ function faunaEye(parent,side,r,x,y,z,slit){
 // Moradores das galerias. Pivôs próprios para passo bípede e marcha em tripés.
 function sewerCreature(m){
   var root=new THREE.Group(),rat=m.type==="rat",boss=m.boss,bug=m.type==="roach"||m.type==="boilerbeetle";
+  var ward=m.sewerWard,crest=ward&&ward.crest;
   var brass="#d39555",ivory="#ffdfb3",iron="#22303c",gold="#ffcf74",opts={metal:.4,rough:.44};
   var r={g:root,kind:bug?"sewerBug":"sewerWalker",baseScale:boss?1.65:rat?.94:bug?.95:1.09,
     face:0,prevX:null,prevY:null,deathT:0};
@@ -33590,6 +33644,7 @@ function sewerCreature(m){
   }
   if(bug){
     var rust=m.type==="roach",shell=rust?"#a94d2a":"#157587",spot=rust?"#fa9a4c":"#68ffd3",chitin=rust?"#5b281e":"#242a41";
+    if(ward){shell=ward.coat;spot=ward.trim}
     var h=r.head=group(root,0,.36,.45);r.legs=[];
     oval(root,0,.35,-.11,.43,.23,.68,chitin);
     oval(h,0,0,0,.29,.2,.26,chitin);
@@ -33610,9 +33665,35 @@ function sewerCreature(m){
       }
     });
     oval(root,0,.48,.315,.382,.21,.24,shell,opts);
+    if(ward){
+      if(crest==="sun"){
+        var halo=add(h,torus(.21,.025,brass,opts),0,.51,.02);
+        oval(halo,0,0,0,.18,.18,.038,gold,{emissive:gold,emissiveI:.45});
+        for(var i=0;i<8;i++)add(halo,cone(.041,.13,spot),Math.sin(i*.7854)*.263,Math.cos(i*.7854)*.263,0).rotation.z=-i*.7854;
+      }
+      [-1,1].forEach(function(s){
+        if(crest==="furnace"){
+          add(root,cyl(.088,.105,.47,iron),s*.21,.71,-.22).rotation.x=-.32;
+          add(root,cyl(.11,.11,.07,spot,{emissive:spot,emissiveI:.45}),s*.21,.92,-.29).rotation.x=-.32;
+        }else if(crest==="tusks"){
+          link(h,[s*.13,-.08,.12],[s*.255,-.025,.4],.073,ivory);
+          add(h,cone(.052,.32,ivory),s*.22,.099,.426).rotation.z=s*.25;
+        }else if(crest==="fungus"){
+          var y=s===1?.71:.83;
+          add(root,cyl(.041,.061,.27,ivory),s*.17,y-.1,-s*.23);
+          oval(root,s*.17,y,-s*.23,.186,.114,.186,spot,{emissive:spot,emissiveI:.18});
+        }else if(crest==="glass"||crest==="spikes"){
+          for(var i=0;i<3;i++){
+            var thorn=add(root,cone(.084,i===1?.493:.32,crest==="glass"?spot:ivory),s*.22,rust?.66:.79,-.41+i*.25);
+            thorn.rotation.z=-s*.47;thorn.rotation.x=-.38;
+          }
+        }
+      });
+    }
     return r;
   }
   var body=rat?"#896148":boss?"#477c79":"#6b9476",belly=rat?"#e3bf8f":"#e4b96b";
+  if(rat&&ward)body=ward.coat;
   var face=r.head=group(root,0,1.405,.13);
   oval(root,0,.938,0,rat?.326:.408,.484,.31,body);
   if(rat){
@@ -33631,6 +33712,19 @@ function sewerCreature(m){
     oval(face,0,.08,.061,.31,.29,.317,body);
     oval(face,0,.02,.257,.199,.175,.256,belly);
     oval(face,0,.044,.493,.084,.058,.066,"#573535");
+    if(crest==="crown"){
+      add(face,cyl(.213,.179,.103,ward.trim,opts),0,.379,.056);
+      for(var i=0;i<7;i++)add(face,cone(.072,.196,ward.trim,opts),.177*Math.sin(i*.898),.487,.058+.177*Math.cos(i*.898));
+      oval(face,0,.385,.254,.047,.059,.029,"#b32c3e");
+    }else if(crest==="miner"){
+      oval(face,0,.287,.069,.308,.16,.313,iron,opts);
+      oval(face,0,.27,.207,.333,.023,.24,brass,opts);
+      add(face,torus(.089,.023,brass,opts),0,.342,.379);
+      oval(face,0,.342,.381,.082,.082,.036,ward.trim,{emissive:ward.trim,emissiveI:1.5});
+    }else if(crest==="clock"){
+      add(root,cyl(.049,.049,.56,ward.trim),0,1.681,-.395);
+      for(var s of [-1,1])add(root,torus(.119,.032,ward.trim),s*.119,2.007,-.395);
+    }
   }else{
     oval(root,0,1.02,-.2,.527,.66,.305,boss?"#995634":"#235a5a",opts);
     var rim=add(root,torus(.495,.049,brass,opts),0,1.014,-.22);rim.scale.y=1.26;
@@ -33691,6 +33785,19 @@ function sewerRegalia(m,root,head){
   }
   if(m.type==="snake"){
     // A barbatana bifurcada acompanha a cabeça em cada bote.
+    if(m.sewerWard){
+      jade=m.sewerWard.trim;
+      [-1,1].forEach(function(side){
+        if(m.sewerWard.crest==="leaf"){
+          var hood=add(head,sph(.33,m.color),side*.306,.057,-.207);
+          hood.scale.set(1,1.62,.35);hood.rotation.z=-side*.37;
+          var edge=add(head,torus(.301,.023,jade),side*.306,.057,-.143);
+          edge.scale.y=1.62;edge.rotation.z=hood.rotation.z;
+        }else{
+          for(var i=0;i<3;i++)add(head,cone(.085,.49-i*.054,jade),side*(.086+i*.116),.405-i*.061,-.14).rotation.z=-side*(.19+i*.24);
+        }
+      });
+    }
     [-1,1].forEach(function(side){
       var fin=add(head,cone(.137,.41,jade),side*.29,.23,-.08);
       fin.scale.z=.45;fin.rotation.z=-side*.72;
@@ -36903,10 +37010,12 @@ function sewerCutaway(material,key){
       "#ifdef USE_INSTANCING",
       "vec4 posSewer=modelMatrix*instanceMatrix*vec4(transformed,1.);",
       "vec2 raySewer=cameraPosition.xz-sewerFocus;",
-      "vec2 offsetSewer=instanceMatrix[3].xz-sewerFocus;",
+      // As duas faces de uma junta compartilham o mesmo vértice do mundo.
+      // Com o centro de cada instância como referência os tubos se partiam.
+      "vec2 offsetSewer=posSewer.xz-sewerFocus;",
       "float progress=clamp(dot(offsetSewer,raySewer)/max(dot(raySewer,raySewer),.001),0.,1.);",
       "float gapSewer=length(offsetSewer-raySewer*progress);",
-      "posSewer.y*=1.-.875*(1.-smoothstep(1.,2.5,gapSewer))*smoothstep(.0,.20,progress);",
+      "posSewer.y*=1.-.875*(1.-smoothstep(.85,3.35,gapSewer))*smoothstep(.0,.20,progress);",
       "gl_Position=projectionMatrix*viewMatrix*posSewer;",
       "#endif"
     ].join("\n"));
@@ -36915,7 +37024,7 @@ function sewerCutaway(material,key){
 }
 function buildSewerScenery(grp,cube){
   var d=dungeon,water=[],iron=[],pipes=[],sconces=[],piers=[],lanterns=[];
-  var tint=["#459da8","#50a693","#618fa9"][d.floor-1];
+  var tint=d.floor===2?"#50a693":d.def.ward.water;
   for(var y=1;y<d.h-1;y++)for(var x=1;x<d.w-1;x++){
     var v=d.canal[y*d.w+x];
     if(!v)continue;
@@ -36939,8 +37048,8 @@ function buildSewerScenery(grp,cube){
     for(var side=-1;side<=1;side+=2){
       iron.push({x:x+.5+dy*side*.56,y:0,z:y+.5+dx*side*.56,sx:dx?.97:.135,sy:.085,sz:dx?.135:.97,color:"#95846d"});
       if(!dungeonWall(x+dy*side*3,y+dx*side*3))continue;
-      var px=x+.5+dy*side*2.41,pz=y+.5+dx*side*2.41;
-      pipes.push({x:px,y:.71,z:pz,sx:.127,sy:.127,sz:1.012,ry:dx*1.5708,color:"#9f623c"});
+      var px=x+.5+dy*side*2.46,pz=y+.5+dx*side*2.46;
+      pipes.push({x:px,y:.71,z:pz,sx:.127,sy:.127,sz:1,ry:dx*Math.PI/2,color:"#9f623c"});
       if(along%3===0)pipes.push({x:px,y:.71,z:pz,sx:.164,sy:.164,sz:.115,ry:dx*1.5708,color:"#d49152"});
       if(along%7!==1)continue;
       piers.push({x:px,y:0,z:pz,sx:dx?.49:.31,sy:3.23,sz:dx?.31:.49,color:"#788c87"});
@@ -40412,7 +40521,7 @@ function openDist73(city,oficio,npc){
   html+='<div class="shopSection">Reforço da comporta · +2 de dano</div>';
   if(st.bronze)html+='<p>Reforço aplicado em '+esc(D73_ITEM[st.bronze].nome)+'.</p>';
   else{
-    html+='<p>Derrote o Casco de Bronze no fim do esgoto. Leve 1 Núcleo de bronze ao artesão da sua arma inicial depois de equipá-la. Reforço único por personagem.</p>';
+    html+='<p>Derrote Casco de Bronze em Porto ou o chefe do esgoto de outra cidade. Leve 1 Núcleo de bronze ao artesão da sua arma inicial depois de equipá-la. Reforço único por personagem.</p>';
     if(active&&active.primaria&&schoolKnown(active.classe)&&st.first)
       html+='<button class="btn smallBtn primary" data-act73="bronze" data-arg="'+active.id+'">Reforçar '+esc(active.nome)+' · '+d73oficioPrimeira(active)+'</button>';
   }
