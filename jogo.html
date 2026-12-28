@@ -9077,12 +9077,12 @@ function burst(x,y,color,n,speed,glow){
     if(glow){p.glow=1;p.sz=rnd(.14,.3);p.drag=2.2;p.boost=1.6;p.grav=90}
   }
 }
-function slashFx(x,y,dir,color,big,angle){
+function slashFx(x,y,dir,color,big,angle,delay){
   var p=fxSpawn();if(!p)return;
   p.slashAngle=angle;
   if(angle!==undefined){
     p.x=x;p.y=y;p.vx=0;p.vy=0;p.life=.22;
-    p.t=-player.pose.dur*.19;
+    p.t=-(delay||0);
   }else{p.x=x+dir*26;p.y=y-6;p.vx=dir*60;p.vy=0;p.life=big?.26:.18}
   p.color=color;p.r=big?24:15;p.slash=dir;p.big=!!big;
 }
@@ -9275,7 +9275,7 @@ function attack(){
     shootAt(m,raw,"#e8d9a8",4,0,false,"arrow");sfx("arrow");
   }else{
     if(d.attackStyle==="corte"||d.attackStyle==="impacto")
-      slashFx(player.x,player.y,player.dir,elementColor(),true,player.pose.face);
+      slashFx(player.x,player.y,player.dir,elementColor(),true,player.pose.face,player.pose.dur*.19);
     damageMonster(m,raw,{color:elementColor(),kind:"phys"});sfx("hit")}
   updateHUD();
 }
@@ -17767,7 +17767,7 @@ function update(dt){
       if(Math.abs(m.kx)<4)m.kx=0;if(Math.abs(m.ky)<4)m.ky=0}
     if(m.zone!==player.zone||dialogOpen)return;
     if(m.fallT>0)return; /* caído no chão, levantando */
-    var dd=dist(m,player),sp=m.speed*(m.slowT>0?0.45:1);
+    var dd=Math.max(.001,dist(m,player)),sp=m.speed*(m.slowT>0?0.45:1);
     var enrage=(m.boss&&m.hp<m.maxHp*0.35)?1.35:1;
     /* ÁREA DE PROTEÇÃO: jogador dentro da cidade = monstro desiste da
        perseguição, volta para a base dele e se cura no caminho. Só volta
@@ -17839,12 +17839,14 @@ function update(dt){
          e cooldown próprio; bater sem parar não trava o monstro. Só sair
          do alcance durante a telegrafia evita o golpe — justo dos dois lados. */
       if(m.windup>0){
+        // Depois de andar ou recuar, a direção de contato é a do alvo.
+        m.attackFace=Math.atan2(player.x-m.x,player.y-m.y);
         m.windup-=dt;m.dir=player.x>=m.x?1:-1;
         if(Math.random()<dt*9)burst(m.x,m.y-14,"#ffd23e",1,55,true);
         if(m.windup<=0){
           m.swing=0.3;
           if(m.ranged){
-            if(dd<430){var pdx=(player.x-m.x)/dd,pdy=(player.y-m.y)/dd;
+            if(dd<430){var pdx=Math.sin(m.attackFace),pdy=Math.cos(m.attackFace);
               projectiles.push({x:m.x,y:m.y-12,vx:pdx*345,vy:pdy*345,dmg:m.dmg*enrage,color:m.type==="owl"?"#e8d9a8":m.type==="frostbat"||m.type==="iceelemental"?"#7db8e8":
                 m.poison?"#8fce62":m.type.indexOf("abyss")===0?"#9a4aff":"#f06423",r:7,kind:"magic",
                 aoe:0,life:1.8,zone:m.zone,hostile:true,poison:m.poison,from:m,trail:0});
@@ -17855,7 +17857,7 @@ function update(dt){
               m.poison?"#8fce62":
               m.type==="frostbat"||m.type==="iceelemental"?"#7db8e8":
               m.type.indexOf("abyss")===0?"#9a4aff":"#e8e0cc",
-              !!(m.boss||m.elite));
+              !!(m.boss||m.elite),m.attackFace);
             if(dd<m.r+52&&(!inFlight()||m.shape==="bat"||m.flying)){
               var critM=Math.random()<0.09;
               damagePlayer(m.dmg*enrage*(critM?1.55:1),m,m.poison);
@@ -17864,7 +17866,8 @@ function update(dt){
           }
         }
       }else if(m.atkCd<=0&&((m.ranged&&dd<360)||(!m.ranged&&dd<m.r+40))){
-        m.windup=(m.boss?0.55:0.46)/enrage;
+        m.attackFace=Math.atan2(player.x-m.x,player.y-m.y);
+        m.windup=m.windupDuration=(m.boss?0.55:0.46)/enrage;
         m.atkCd=(m.ranged?rnd(1.7,2.3):rnd(1.15,1.45))/enrage;
         floater(m.x,m.y-m.r-20,"!","#ffd23e",true);
         beep(520,.07,"square",.025);
@@ -17912,7 +17915,8 @@ function update(dt){
       if(dd>54)moveEntity(b,(prey.x-b.x)/dd*b.speed*dt,(prey.y-b.y)/dd*b.speed*dt);
       else{b.dir=prey.x>=b.x?1:-1;b.atkCd=(b.atkCd||0)-dt;
         if(b.atkCd<=0){b.atkCd=0.95;b.swing=0.24;prey.hp-=irnd(10,24);prey.flash=0.12;
-          slashFx(b.x,b.y,b.dir,"#e8e0cc",false);
+          b.attackFace=Math.atan2(prey.x-b.x,prey.y-b.y);
+          slashFx(b.x,b.y,b.dir,"#e8e0cc",false,b.attackFace);
           floater(prey.x,prey.y-prey.r-10,"⚔️","#cdbf9f");
           if(prey.hp<=0&&!prey.dead){prey.dead=true;burst(prey.x,prey.y,prey.color,18,135);
             scheduleRespawn(prey);}}}
@@ -27811,26 +27815,31 @@ function optimizeRig(rig){
   });
   return rig;
 }
-var FLASH_MAT=null,FLASH_HI=null;
-/* flash de dano em dois estágios (rodada 6): 2 = branco-quente no
-   instante do golpe, 1 = vermelho apagando, 0 = material original.
-   Materiais compartilhados: troca de referência, sem alocar por golpe. */
+// Um tom por material original e intensidade. Preserve a pele, a roupa,
+// as texturas e o recorte dos cabelos durante o impacto.
+var hitTints=new WeakMap();
 function setRigFlash(rig,level){
-  if(!rig.flashMeshes)return;
-  level=level||0;
-  if(level===rig._flashing)return;
+  if(!rig.flashMeshes||level===rig._flashing)return;
   rig._flashing=level;
-  if(level&&!FLASH_MAT){
-    FLASH_MAT=new THREE.MeshStandardMaterial({
-      color:new THREE.Color("#ff4a3a"),emissive:new THREE.Color("#ff2a1a"),
-      emissiveIntensity:0.9,roughness:0.7});
-    FLASH_HI=new THREE.MeshStandardMaterial({
-      color:new THREE.Color("#ffd9c4"),emissive:new THREE.Color("#ffb59a"),
-      emissiveIntensity:1.1,roughness:0.6});
-  }
-  var mat=level===2?FLASH_HI:level===1?FLASH_MAT:null;
   rig.flashMeshes.forEach(function(mesh){
-    mesh.material=mat||mesh.userData.baseMat;
+    var base=mesh.userData.baseMat;
+    if(!level||!base.emissive){mesh.material=base;return}
+    var shades=hitTints.get(base);
+    if(!shades){
+      shades=[];hitTints.set(base,shades);
+      base.addEventListener("dispose",function(){
+        shades.forEach(function(m){m.dispose()});
+        hitTints.delete(base);
+      });
+    }
+    if(!shades[level]){
+      var warm=base.clone();
+      warm.emissive.multiplyScalar(warm.emissiveIntensity);
+      warm.emissive.add(new THREE.Color(level===2?"#87381f":"#501009"));
+      warm.emissiveIntensity=1;
+      shades[level]=warm;
+    }
+    mesh.material=shades[level];
   });
 }
 function disposeRig(rig){
@@ -37245,15 +37254,20 @@ function animateRig(rig,e,dt,speed){
     if(e.swing>0)rig.g.rotation.x=0.35*Math.sin((1-e.swing/0.28)*Math.PI);
     else rig.g.rotation.x=0;
   }else if(rig.kind==="sewerWalker"||rig.kind==="sewerBug"){
-    var strike=e.swing>0?Math.sin(clamp(e.swing/.30,0,1)*Math.PI):0;
+    var wind=e.windup>0?clamp(1-e.windup/(e.windupDuration||.46),0,1):0;
+    var drawBack=Math.sin(Math.min(wind/.7,1)*Math.PI*.5)*(1-clamp((wind-.74)/.26,0,1));
+    var reach=clamp((wind-.74)/.26,0,1);
+    var strike=e.swing>0?(.5-.5*Math.cos(Math.PI*clamp(e.swing/.30,0,1))):reach*reach;
     var stride=moving?Math.sin(phase)*.61:0;
-    rig.g.rotation.x=e.windup>0?-.09:strike*.215;
-    rig.g.position.y+=bob*.78;
-    rig.head.rotation.y=Math.sin(e.id+timeNow*1.8)*.109;
-    rig.head.rotation.x=strike*.18+bob;
+    rig.g.rotation.x=strike*.29-drawBack*.18;
+    rig.g.position.y+=bob*.78-drawBack*.054;
+    rig.head.rotation.y=(e.swing>0||e.windup>0)?0:Math.sin(e.id+timeNow*1.8)*.109;
+    rig.head.rotation.x=strike*.12+bob;
     if(rig.kind==="sewerWalker"){
-      rig.armR.rotation.x=.24+stride*.67+strike*1.61;
-      rig.armL.rotation.x=.24-stride*.67+(e.windup>0?.67:0);
+      // Os braços pendem no eixo -Y. Rotação negativa leva a mão para +Z.
+      rig.armR.rotation.x=-.23+stride*.54+drawBack*.94-strike*1.15;
+      rig.armR.rotation.z=.11+drawBack*.4-strike*.18;
+      rig.armL.rotation.x=-.23-stride*.54-drawBack*.62+strike*.53;
       rig.legL.rotation.x=stride;rig.legR.rotation.x=-stride;
       if(rig.tail)rig.tail.rotation.y=.28*Math.sin(phase+timeNow*1.2);
     }else rig.legs.forEach(function(leg){
@@ -37299,11 +37313,9 @@ function animateRig(rig,e,dt,speed){
     rig.blob.scale.set(bs.x*shrink,1,bs.z*shrink);
     alignContact(rig,e);
   }
-  /* apanhar: branco-quente no impacto, vermelho apagando depois;
-     telegrafia do windup continua piscando em vermelho */
+  // A antecipação vem do gesto e da marca de alerta. A cor indica dano.
   var fl=e.flash>0?clamp(e.flash/0.18,0,1):0;
-  var wind=e.windup>0?0.35+0.3*Math.sin(timeNow*22):0;
-  setRigFlash(rig,fl>0.72?2:(fl>0.25||wind>0.3)?1:0);
+  setRigFlash(rig,fl>.72?2:fl>.25?1:0);
   /* derrubado: cai de costas e levanta */
   if(e.fallT>0&&!e.dead){
     var fp=clamp(1-e.fallT/1.15,0,1);
@@ -37325,7 +37337,7 @@ function animateRig(rig,e,dt,speed){
     rig.deathT=0;
     if(rig.kind!=="slime"&&rig.kind!=="beast"&&rig.kind!=="spider"&&
        rig.kind!=="humanoid"&&rig.kind!=="elemental"&&rig.kind!=="golem"&&
-       !(e.swing>0))
+       !(e.swing>0||e.windup>0))
       rig.g.rotation.x=0;
   }
 }
@@ -37382,14 +37394,18 @@ function syncEntity(e,makeRig,focus,dt){
   rig.zone=interior?interior.id:dungeon?dungeon.def.id:"world";
   rig.g.visible=true;
   rig._near=d2<400; /* cabelo com física só de perto (longe nem se vê) */
+  var contact=!e.dead&&Number.isFinite(e.attackFace)&&(e.windup>0||e.swing>0);
   var speed=0;
   if(rig.prevX!==null&&dt>0){
     var mx=(e.x-rig.prevX)/TILE,mz=(e.y-rig.prevY)/TILE;
     speed=Math.hypot(mx,mz)/dt;
-    if(Math.hypot(mx,mz)>0.004&&!e.dead&&!(e.pose&&e.pose.strike))
+    if(!contact&&Math.hypot(mx,mz)>0.004&&!e.dead&&!(e.pose&&e.pose.strike))
       rig.face=angleLerp(rig.face,Math.atan2(mx,mz),Math.min(1,dt*11));
   }
   rig.prevX=e.x;rig.prevY=e.y;
+  // Acompanhe o alvo durante o preparo. No impacto congele o ângulo do
+  // golpe até a recuperação, mesmo se o jogador desviar para trás.
+  if(contact)rig.face=e.swing>0?e.attackFace:angleLerp(rig.face,e.attackFace,1-Math.exp(-dt*19));
   if(e===player&&player.faceAngle!==undefined){
     var aiming=e.pose&&e.pose.strike&&e.pose.t<e.pose.dur*.65;
     rig.face=angleLerp(rig.face,aiming?e.pose.face:player.faceAngle,
@@ -37418,7 +37434,7 @@ function syncEntity(e,makeRig,focus,dt){
   var targetScale=(rig.baseScale||1)*(e===player?tinyF:1);
   var hs=rig.heightScale||1,xzs=targetScale*(0.86+0.14*hs);
   /* "pop" rápido ao apanhar: reforça o impacto sem esconder o modelo */
-  var pop=1+0.07*clamp((e.flash||0)/0.2,0,1);
+  var pop=1+0.023*clamp((e.flash||0)/0.2,0,1);
   rig.g.scale.set(xzs*pop,targetScale*hs*(1+(pop-1)*0.6),xzs*pop);
   /* longe (>20 tiles) anima em frames alternados com dt dobrado:
      o passo continua o mesmo, metade do custo de pose */
