@@ -226,6 +226,46 @@
 
   /* ---------- menu único com abas (rodada 15) ---------- */
   #menuOverlay{position:fixed;inset:0;z-index:36;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,8,11,.58)}
+  /* Dossiê das casas, dentro do diário de missões. */
+  #menuCard:has(.caseBoard){width:min(1060px,100%);background:#10191e}
+  .caseBoard,.caseInvite{font:15px/1.38 "Alegreya Sans",sans-serif;color:#e0d8c5}
+  .caseBoard small,.caseInvite small{display:block;font:bold 11px/1.35 "Alegreya Sans",sans-serif;letter-spacing:1.6px;color:#d2ad6e;text-transform:uppercase}
+  .caseInvite,.caseBoard header,.caseScore,.caseAccuse{display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .caseInvite{padding:14px 20px;background:linear-gradient(115deg,#182d30,#0e191e);border:1px solid #796747;border-left:3px solid #c7a367}
+  .caseInvite strong,.caseBoard h3{font:normal 24px/1.3 Cinzel,Georgia,serif;display:block;color:#ffe5aa;margin:3px 0}
+  .caseBtn,.caseSeal{cursor:pointer;font:inherit;color:#e9d9af}
+  .caseBtn{font-weight:600;padding:8px 14px;border:1px solid #907849;border-radius:3px;background:linear-gradient(#433829,#2c251b);color:#ffe5aa}
+  .caseBtn:hover,.caseBtn:focus-visible{background:#5b492d;color:#fff}
+  .caseBoard header h3{font-size:29px}
+  .caseLead{max-width:94ch;margin:2px 0 15px}
+  .caseLayout{display:grid;grid-template-columns:1.65fr 1fr;border:1px solid #736343;background:radial-gradient(ellipse at 36% 47%,#1c3439,#0b1318 63%);box-shadow:inset 0 0 0 3px #091016}
+  .caseLayout>div{padding:15px 20px;display:flex;flex-flow:column}
+  .caseScore{padding:0 5px 12px;border-bottom:1px solid #75644677}
+  .caseScore b{color:#ebb96e;font:18px Georgia,serif}
+  .caseTrail{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);flex:1;margin:8px 0}
+  .caseLace{position:absolute;width:100%;height:100%;color:#bc9b60;opacity:.62;pointer-events:none;stroke-dasharray:3 2}
+  .caseSeal{position:relative;background:none;border:0;padding:0 0 4px;display:flex;flex-wrap:wrap;gap:5px;align-content:center;justify-content:center;line-height:1.05;min-height:94px}
+  .caseSeal svg{width:45px;height:45px;padding:6px;border:1px solid #817353;border-radius:50%;background:#102025;box-shadow:0 0 0 2px #0d1419,0 0 0 3px #4a4639}
+  .caseSeal span{display:block;width:100%;margin:3px 0 1px;font-size:14px}
+  .caseSeal i{width:6px;height:6px;transform:rotate(45deg);border:1px solid #8a7955}
+  .caseSeal i.found{border-color:#b3efdb;background:#79bfa7}
+  .caseSeal.cleared{color:#9cdbc7}
+  .caseSeal.inspecting,.caseSeal:hover,.caseSeal:focus-visible{color:#ffda8c}
+  .caseSeal.inspecting svg,.caseSeal:hover svg,.caseSeal:focus-visible svg{background:radial-gradient(#634528,#241d19);box-shadow:0 0 0 2px #0d1419,0 0 0 3px #cca353,0 0 20px #f9bd4863;border-color:#dfb46d}
+  .caseSummary{padding:18px 20px;border-left:1px solid #736343;background:#15252682}
+  .caseEntry{border-top:1px solid #75644677;margin-top:12px;padding-top:12px}
+  .caseEntry strong,.caseBoard footer strong{display:block;color:#ffe5ac;font-size:17px;margin:4px 0}
+  .caseEntry span{display:block;color:#a6ceb9;margin-bottom:4px}
+  .caseEntry kbd{border:1px solid #736343;border-radius:2px;padding:0 4px;color:#f8de9f}
+  .caseNext{padding:0;border:0;margin-top:15px;background:none;color:#94cdbb}
+  .caseNext:hover,.caseNext:focus-visible{background:none;text-decoration:underline}
+  .caseBoard footer{display:grid;grid-template-columns:1.65fr 1fr;border-bottom:1px solid #75644677}
+  .caseBoard footer>div{padding:13px 20px 12px}
+  .caseBoard footer small{margin-bottom:5px}
+  .caseBoard footer strong{display:inline;margin-right:7px}
+  .caseBoard footer .caseBtn{padding:4px 9px;margin-top:6px}
+  .caseAccuse{justify-content:flex-start;flex-wrap:wrap}
+  .caseTip{font-size:13px;color:#adbaae;margin-top:8px}
   #menuCard{width:min(690px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:16px;
     background:linear-gradient(180deg,#1c262f,#121a21);border:2px solid rgba(201,162,90,.7);box-shadow:0 24px 60px rgba(0,0,0,.7)}
   #menuHead{display:flex;align-items:center;justify-content:space-between;padding:13px 18px 4px}
@@ -11276,6 +11316,7 @@ function handleDataAct(ev){
   else if(act==="talentPick"||act==="talentApply")chooseTalent(arg,act==="talentApply");
   else if(act==="tale")tellWizardStory(arg);
   else if(act==="talentOpen")renderMenuTab("talentos");
+  else if(act==="caseFile")caseFileClick(arg);
   else if(act.indexOf("bank")===0)bankAction(act,arg);
   else if(act==="buyWeapon")buyWeapon(arg);
   else if(act==="equipWeapon"){equipWeapon(arg);openWeaponShop(currentSmith)}
@@ -11346,7 +11387,9 @@ function equipWeapon(id){
   toast(weaponById(id).icon+" "+weaponById(id).name+" equipada","Dano total agora: "+player.derived.damage);
   sfx("buy");return true;
 }
-function buyWeapon(id){if(!(player.dist73&&player.dist73.first)){toast("Venda travada","Craft a primeira arma desarmado com o artesao certo antes de comprar arma.");return}
+function buyWeapon(id){
+  if(weaponById(id).caseRelic)return;
+  if(!(player.dist73&&player.dist73.first)){toast("Venda travada","Craft a primeira arma desarmado com o artesao certo antes de comprar arma.");return}
   var w=weaponById(id),price=priceWithDiscount(w.price);
   if(w.id!==id||!weaponLevelOK(w)){toast("Nível insuficiente","Essa arma pede nível "+w.level+".");return}
   if(player.gold<price){toast("Ouro insuficiente","Você tem "+player.gold+" 🪙 e ela custa "+price+" 🪙.");return}
@@ -12114,10 +12157,12 @@ function openMenu(tab){
   renderMenuTab();
 }
 function closeMenu(){
+  caseBoardOpen=false;
   menuOpen=false;dialogOpen=false;attrPending={};
   document.getElementById("menuOverlay").classList.add("hidden");
 }
 function renderMenuTab(tab,keepScroll){
+  if(tab)caseBoardOpen=false;
   if(tab)menuTab=tab;
   var tabs=document.getElementById("menuTabs"),body=document.getElementById("menuBody");
   tabs.innerHTML=MENU_TABS.map(function(t){
@@ -12155,8 +12200,244 @@ document.addEventListener("fullscreenchange",function(){
 });
 
 /* ---- Missões: em andamento e em aberto, separadas ---- */
+/* A Mesa dos Ausentes. O identificador do local é estável mesmo se mudar
+   a ordem das cidades. As peças ficam no dossiê, fora do saque comercial. */
+var CASE_ROUTE=["porto","pedra","gelida","aelindor","ferro","cinza","khem","barba","pedramae","garra","caixalta","raizela"];
+var CASE_NOTES={
+  porto:{person:"Nina",child:true,part:"Agulha da bússola",
+    clue:"O livro de óbitos tem doze nomes a lápis. Na margem, Anselmo anotou que viu Nina viva depois do próprio enterro.",
+    voice:"Eu deixei barcos de papel nas sarjetas. Um deles entrou no porão junto comigo."},
+  pedra:{person:"Elias",part:"Fivela do arauto",
+    clue:"No mandado assinado por Silas, o escrivão, a letra é falsa. As duas mãos dele estavam engessadas naquela semana.",
+    voice:"O cocheiro que me trouxe daqui levava um saco de cartas para o norte. Todas tinham o mesmo selo."},
+  gelida:{person:"Yrsa",part:"Vidro de inverno",
+    clue:"Um lacre preservado no gelo tem a marca de uma garça com a asa partida. O mesmo desenho aparece na luva de Anselmo.",
+    voice:"Na noite em que levaram o tabelião, ouvi o sino de um navio. Aqui, a baía está congelada há meses."},
+  aelindor:{person:"Elin",child:true,part:"Veio de teixo",
+    clue:"A ordem de transferir as crianças foi escrita sobre um convite para um banquete. As famílias usam os nomes dos convidados como códigos.",
+    voice:"Uma senhora me ensinou a assobiar como os pássaros. Foi assim que chamei quem passava."},
+  ferro:{person:"Dália",part:"Espiga de aço",
+    clue:"A ficha de um sinete mostra a garça inteira quando saiu da oficina. O dono assinou apenas com um R.",
+    voice:"Eu reconheceria o barulho daquele anel na grade. Toda vez que ele contava a gente, dava três batidas."},
+  cinza:{person:"Ciro",part:"Fio de obsidiana",
+    clue:"Uma carta chamuscada manda apagar dois nomes do cartório, os de Anselmo e da barqueira Iara. Os dois morreram na mesma noite.",
+    voice:"Mira, a boticária, era minha vizinha de cela na noite das mortes. Saiu pelo duto de cinzas."},
+  khem:{person:"Samir",part:"Disco do meio-dia",
+    clue:"Um recibo de viagem põe o capitão Rui no Porto na noite dos assassinatos. O navio que ele dizia comandar estava em reparo.",
+    voice:"Vi a boticária esconder uma cópia do mapa. Está no fundo duplo de um baú."},
+  barba:{person:"Bruni",part:"Pino de bronze",
+    clue:"O ourives consertou um sinete dois dias depois dos crimes. Refez a ponta da asa em troca de uma passagem por mar.",
+    voice:"O homem da garça pagava em passagens. Nunca vi uma moeda na mão dele."},
+  pedramae:{person:"Astrid",part:"Elo do penhasco",
+    clue:"O desenho de uma criança mostra quatro janelas iluminadas. Nina, Elin, Tico e Lilo eram levados em carroças diferentes.",
+    voice:"Quem trouxe a última carroça era pequeno demais para alcançar o sino. Tocou um apito de convés."},
+  garra:{person:"Goran",part:"Tira de couro",
+    clue:"A lista de quem recebeu ouro pelo silêncio inclui as doze famílias. No verso, uma relação de cargas assinada pelo capitão.",
+    voice:"A guarda ainda tem o pedaço do anel que Iara guardou. Diga que examine a asa."},
+  caixalta:{person:"Lilo",child:true,part:"Mola do relógio",
+    clue:"Dentro de uma caixinha de música, Iara escondeu uma lasca de ouro. A borda se encaixa na asa quebrada da garça.",
+    voice:"Antes de fugir eu dei corda em todos os soldados de lata. A casa inteira correu atrás deles."},
+  raizela:{person:"Tico",child:true,part:"Âmbar da raiz",
+    clue:"Uma mensagem em âmbar conta como Anselmo e Iara descobriram os falsos enterros. O dono do sinete mandou matar os dois.",
+    voice:"Fiz uma estrada de sementes até a porta. Se chover amanhã, ninguém vai se perder."}
+};
+var caseBoardOpen=false;
+function rescueHomeCaptive(i){return CASE_NOTES[CITIES[i].shape].person}
+function caseIndex(shape){return CITIES.findIndex(function(c){return c.shape===shape})}
+function caseTown(){
+  var city=interior?interior.building.city:player.zone==="world"&&cityAtPx(player.x,player.y);
+  return city&&CASE_NOTES[city.shape]?city.shape:null;
+}
+function caseStorageKey(){
+  return "sacramento.mesa.v1."+JSON.stringify([player.name,player.cls,player.race]);
+}
+function caseFile(){
+  if(player.caseFile)return player.caseFile;
+  var data={clue:{},rescue:{},solved:false,selected:caseTown()||"porto"};
+  try{
+    var old=JSON.parse(localStorage.getItem(caseStorageKey())||"{}");
+    ["rescue","clue"].forEach(function(kind){
+      CASE_ROUTE.forEach(function(k){if(old[kind]&&old[kind][k]===true)data[kind][k]=true});
+    });
+    data.solved=old.solved===true&&CASE_ROUTE.every(function(k){return data.rescue[k]&&data.clue[k]});
+  }catch(e){data.temporary=true}
+  return player.caseFile=data;
+}
+function saveCaseFile(data){
+  // O jogo recria nível, mochila e banco ao iniciar. Só o dossiê persiste.
+  try{
+    localStorage.setItem(caseStorageKey(),JSON.stringify({clue:data.clue,rescue:data.rescue,solved:data.solved}));
+    data.temporary=false;
+  }catch(e){data.temporary=true}
+}
+function rescueHomeDone(i,kind){
+  var c=CITIES[i];
+  return !!(player&&c&&CASE_NOTES[c.shape]&&(kind==="rescue"||kind==="clue")&&caseFile()[kind][c.shape]);
+}
+function caseCounts(d){
+  var n={parts:0,freed:0,kids:0};
+  CASE_ROUTE.forEach(function(k){
+    if(d.clue[k])n.parts++;
+    if(d.rescue[k]){n.freed++;if(CASE_NOTES[k].child)n.kids++}
+  });
+  n.ready=n.parts===CASE_ROUTE.length&&n.freed===CASE_ROUTE.length;
+  return n;
+}
+function caseNext(k){
+  return CASE_ROUTE[(CASE_ROUTE.indexOf(k)+1)%CASE_ROUTE.length];
+}
+function caseName(k){
+  if(k==="raizela"&&!caseFile().clue[k]&&!caseFile().rescue[k]&&caseTown()!==k)return "Sob as raízes";
+  return CITIES[caseIndex(k)].name.split(",")[0];
+}
+function rescueHomeAction(i,kind){
+  var c=CITIES[i];
+  if(!player||player.dead||!c||!CASE_NOTES[c.shape]||(kind!=="rescue"&&kind!=="clue"))return false;
+  if(rescueHomeDone(i,kind)){
+    toast("A Mesa dos Ausentes",kind==="rescue"?"As celas estão vazias.":"Você já guardou essa peça no dossiê.");
+    return false;
+  }
+  var d=caseFile(),k=c.shape,note=CASE_NOTES[k],rescue=kind==="rescue";
+  d[kind][k]=true;d.selected=k;
+  saveCaseFile(d);
+  var count=caseCounts(d),children=rescue&&note.child&&count.kids===4;
+  var title=rescue?note.person+" em segurança":note.part+" · "+count.parts+"/12";
+  var hint=rescue?"“"+note.voice+"”":note.clue;
+  if(rescue){
+    var gold=18+(children?60:0),xp=35+(children?180:0);
+    player.gold+=gold;gainXp(xp);
+    hint+=" (+"+gold+" ouro, +"+xp+" XP)";
+    if(children)addChat(null,"As quatro crianças voltaram para casa. A guarda reuniu uma recompensa extra de 60 ouro e 180 XP.","sys");
+  }
+  addChat(null,title+" · "+hint,"sys");
+  var trail=count.ready?"Identifique o mandante no quadro.":children?"As quatro crianças estão a salvo.":
+    !d.rescue[k]?"Procure o porão indicado no quadro.":!d.clue[k]?"Falta examinar o baú desta cidade.":"O rastro segue para "+caseName(caseNext(k))+".";
+  sfx("buy");toast(title,trail+" Menu → Missões → Quadro.");
+  return true;
+}
+// Entre o dano normal (142) e o raro (168) da forja no nível 60.
+// A adaga e o arco compensam o golpe mais leve com cadência.
+function caseWeapon(){
+  var version={
+    guerreiro:["espada","Espada","⚔️",158,.56],
+    mago:["cajado","Cajado","🔮",158,.56],
+    arqueiro:["arco","Arco","🏹",141,.50],
+    ladino:["adaga","Adaga","🗡️",135,.48]
+  }[player.cls];
+  return {id:version[0]+"_dos_ausentes",name:version[1]+" dos Ausentes",icon:version[2],
+    dmg:version[3],speed:version[4],cls:player.cls,crit:2,price:0,level:60,color:"#58bfb5",rarity:"raro",
+    caseRelic:true,desc:"As doze marcas dos sobreviventes correm pelo âmbar do punho."};
+}
+function caseForgeReason(d){
+  if(d.forged)return "Arma já forjada";
+  if(caseCounts(d).parts<CASE_ROUTE.length)return "Reúna as 12 peças dos baús.";
+  if(player.level<60)return "Alcance o nível 60.";
+  if(!player.dist73||!player.dist73.first)return "Conclua a fabricação da sua primeira arma.";
+  if(!interior||!interior.building||interior.building.type!=="weaponshop")return "Abra o quadro dentro de uma ferraria.";
+  return "";
+}
+function caseFileClick(arg){
+  if(!menuOpen||menuTab!=="missoes"||!player||player.dead)return;
+  var d=caseFile(),n=caseCounts(d);
+  if(arg==="open"){
+    caseBoardOpen=true;d.selected=caseTown()||d.selected;d.hint="";
+  }else if(!caseBoardOpen)return;
+  else if(arg==="back")caseBoardOpen=false;
+  else if(CASE_ROUTE.includes(arg))d.selected=arg;
+  else if(arg==="forge"){
+    if(caseForgeReason(d))return;
+    var w=caseWeapon();
+    if(player.ownedWeapons.includes(w.id))return;
+    if(!WEAPONS.some(function(item){return item.id===w.id}))WEAPONS.push(w);
+    d.forged=true;player.ownedWeapons.push(w.id);
+    addProf("forja",7);sfx("level");updateHUD();
+    toast(w.name,"Na mochila. Abra Equipamentos para empunhar.");
+  }else if(n.ready&&!d.solved&&["silas","mira","rui"].includes(arg)){
+    if(arg==="rui"){
+      d.solved=true;saveCaseFile(d);player.gold+=180;gainXp(1200);sfx("level");
+      addChat(null,"A guarda prendeu Rui. Os nomes dos doze sobreviventes foram retirados do livro de óbitos. +180 ouro e +1.200 XP.","sys");
+      toast("Caso encerrado","Capitão Rui foi preso. +180 ouro e +1.200 XP.");
+    }else d.hint=arg==="mira"?"Ciro deu um álibi à boticária em Cinza Alta.":"Releia o mandado de Pedra do Rei. Silas não podia escrever.";
+  }else return;
+  renderMenuTab(null,arg!=="open"&&arg!=="back");
+}
+function caseButton(arg,label,css,disabled){
+  return '<button type="button" data-act="caseFile" data-arg="'+arg+'" class="caseBtn '+(css||'')+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+}
+function caseInvitationHtml(){
+  var d=caseFile(),n=caseCounts(d);
+  return '<section class="caseInvite"><div><small>'+(d.solved?'INVESTIGAÇÃO ENCERRADA':'INVESTIGAÇÃO • DOZE CIDADES')+'</small>'+
+    '<strong>A Mesa dos Ausentes</strong>'+n.freed+' de 12 resgates &nbsp; · &nbsp; '+n.parts+' de 12 peças</div>'+
+    caseButton("open","Abrir quadro &nbsp;→")+'</section>';
+}
+function caseDirections(k,door){
+  if(k!==caseTown())return "Em "+caseName(k);
+  // Dentro de um imóvel, a referência é a porta de onde se entrou.
+  var b=interior&&interior.building;
+  var dx=Math.round(door.x-(b?b.x+b.w/2:player.x/TILE)),dy=Math.round(door.y-(b?b.y+b.h:player.y/TILE));
+  var side=[];
+  if(Math.abs(dy)>1)side.push(Math.abs(dy)+(dy<0?" ao norte":" ao sul"));
+  if(Math.abs(dx)>1)side.push(Math.abs(dx)+(dx<0?" a oeste":" a leste"));
+  if(!side.length)return "Junto à porta";
+  return (b?"Da saída, ":"Daqui, ")+side.join(" e ");
+}
+function caseTrail(d){
+  var sigils={
+    porto:"M16 10V29 M8 14H24 M4 19Q4 25 16 29Q28 25 28 19 M2 22L4 18L8 21 M24 21L28 18L30 22 M16 10A3.5 3.5 0 1 0 15.9 10",
+    pedra:"M7 28L10 14L5 11V5H10V9H14V5H18V9H22V5H27V11L22 14L25 28Z M14 28V23A2 2 0 0 1 18 23V28 M10 14H22",
+    gelida:"M16 2V30 M4 9L28 23 M4 23L28 9 M11 5L16 10L21 5 M11 27L16 22L21 27 M4 15L10 12L9 6 M23 26L22 20L28 17 M4 17L10 20L9 26 M23 6L22 12L28 15",
+    aelindor:"M6 26C0 5 19 10 27 3C27 18 23 29 6 26Z M4 29L22 10 M12 20V13 M18 15L24 14 M12 20L20 21",
+    ferro:"M3 9H28V14Q18 15 19 18Q19 21 25 24V26H8V24Q14 21 13 18Q4 16 3 9Z M16 5V2 M10 6L7 3 M22 6L25 3",
+    cinza:"M2 27L12 11H19L30 27Z M10 15L12 20L16 16L19 19L21 15 M14 7Q10 2 6 5 M18 7Q22 2 24 4 M16 6V2",
+    khem:"M16 15C-4 -1 36 -1 16 15Z M6 15H26 M16 15V30 M13 30H19",
+    barba:"M6 26L23 3 M22 4L12 7Q15 17 29 18L27 9Z M4 25L8 28 M9 23L12 25",
+    pedramae:"M3 28H29 M6 28L8 12H13V28 M13 12L13 6L21 4V28 M21 14L25 16L27 28 M16 13L18 11L16 9",
+    garra:"M12 4Q1 11 6 26Q7 14 12 4Z M22 3Q9 14 14 29Q15 14 22 3Z M29 7Q19 14 22 26Q24 16 29 7Z",
+    caixalta:"M16 11C16 -1 1 3 7 11Q11 15 16 11Q21 15 25 11C31 3 16 -1 16 11V17 M8 17H24V28H8Z M8 21H24 M16 21V28",
+    raizela:"M16 18V8 M16 13Q4 13 5 3Q15 3 16 13 M16 11Q18 1 27 3Q26 11 16 11 M4 17H28 M16 18Q11 19 8 26 M16 18Q24 20 25 27 M16 18Q13 24 17 30 M11 21L5 22"
+  };
+  var path='<svg class="caseLace" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path stroke="currentColor" fill="none" d="M50 35H350 Q398 35 398 85T350 135H50Q2 135 2 185T50 235H350"/></svg>';
+  return '<div class="caseTrail">'+path+CASE_ROUTE.map(function(k,i){
+    var col=i<4||i>=8?i%4+1:4-i%4,selected=d.selected===k;
+    return '<button class="caseSeal'+(selected?' inspecting':'')+(d.rescue[k]&&d.clue[k]?' cleared':'')+
+      '" style="grid-column:'+col+';grid-row:'+(Math.floor(i/4)+1)+'" aria-pressed="'+selected+'" data-act="caseFile" data-arg="'+k+'">'+
+      '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+sigils[k]+'"/></svg>'+
+      '<span>'+caseName(k)+'</span><i class="'+(d.clue[k]?'found':'')+'" aria-label="Peça"></i><i class="'+(d.rescue[k]?'found':'')+'" aria-label="Resgate"></i></button>';
+  }).join('')+'</div>';
+}
+function caseSummary(k,d){
+  var note=CASE_NOTES[k],homes=rescueHomeInfo(caseIndex(k));
+  var use='<kbd>'+esc(keyLabel72(KEYBINDS72.interagir))+'</kbd>';
+  function entry(kind,title,doneText,action){
+    var done=!!d[kind][k],door=homes[kind];
+    return '<div class="caseEntry"><small>'+(done?'✓ ':'')+title+'</small><strong>'+esc(door.name)+'</strong>'+
+      (done?doneText:'<span>'+caseDirections(k,door)+'</span>'+action)+'</div>';
+  }
+  return '<section class="caseSummary"><small>ARQUIVO &nbsp; '+String(CASE_ROUTE.indexOf(k)+1).padStart(2,'0')+' / 12</small><h3>'+caseName(k)+'</h3>'+
+    entry("clue",d.clue[k]?note.part:"PISTA E PEÇA",note.clue,"Use "+use+" no baú com lacre de cera na sala.")+
+    entry("rescue",(note.child?"CRIANÇA":"CATIVEIRO")+" · "+note.person,'“'+note.voice+'”',"Desça pelo alçapão e use "+use+" nas grades.")+
+    caseButton(caseNext(k),"Próximo arquivo &nbsp; → &nbsp; "+caseName(caseNext(k)),"caseNext")+'</section>';
+}
+function caseBoardHtml(){
+  var d=caseFile(),n=caseCounts(d),w=caseWeapon(),why=caseForgeReason(d);
+  var verdict=d.solved?"A guarda prendeu Rui, mandante dos dois assassinatos. Doze nomes voltaram ao registro dos vivos.":
+    n.ready?'O sinete da garça, a lasca de ouro e as cartas estão reunidos. Quem mandou matar Anselmo e Iara?'+
+      '<div class="caseAccuse">'+caseButton("mira","Mira, boticária")+caseButton("rui","Rui, capitão")+caseButton("silas","Silas, escrivão")+'</div>'+(d.hint||""):
+    "Resgate as doze testemunhas e encontre todas as provas para identificar quem ordenou as duas mortes.";
+  return '<section class="caseBoard"><header><div><small>ARQUIVO DA GUARDA &nbsp; / &nbsp; '+(d.solved?'CASO ENCERRADO':'INVESTIGAÇÃO')+'</small>'+
+    '<h3>A Mesa dos Ausentes</h3></div>'+caseButton("back","← &nbsp; Missões")+'</header>'+
+    '<div class="caseLead">Anselmo e Iara foram mortos depois de denunciar doze enterros falsos. Uma rede de famílias canibais mantém as vítimas em porões. Siga o rastro dos baús ou comece pela casa mais próxima.</div>'+
+    '<div class="caseLayout"><div><div class="caseScore"><span><b>'+n.parts+'/12</b> peças</span><span><b>'+n.freed+'/12</b> resgates</span><span><b>'+n.kids+'/4</b> crianças a salvo</span></div>'+
+    caseTrail(d)+'<div class="caseTip">Selecione uma cidade para examinar as pistas. Os dois losangos indicam peça e resgate.</div></div>'+caseSummary(d.selected,d)+'</div>'+
+    '<footer><div><small>O SINETE PARTIDO</small>'+verdict+'</div>'+
+    '<div><small>FORJA &nbsp; / &nbsp; NÍVEL 60</small><strong>'+w.name+'</strong>'+w.dmg+' de dano · +2% crítico · '+n.parts+'/12 peças<br>'+
+    (why?why:caseButton('forge','Unir as doze peças'))+'</div></footer>'+
+    '<div class="caseTip">'+(d.temporary?'Armazenamento indisponível. O quadro será mantido só nesta partida.':'Somente as descobertas do quadro são salvas neste navegador, por nome, classe e raça.')+'</div></section>';
+}
 function missionsHtml(){
-  var html='<div class="shopSection">📜 Missões em andamento</div>';
+  if(caseBoardOpen)return caseBoardHtml();
+  var html=caseInvitationHtml()+'<div class="shopSection">📜 Missões em andamento</div>';
   var active=[];
   var q=QUESTS[questState.index];
   if(q&&questState.stage==="active")
@@ -13545,6 +13826,10 @@ function interiorDefFor(b){
     /* casa ainda vazia (nenhuma das 215 do criativo): telhado
        roxo-violeta, interior vazio, aguardando uso futuro */
     pal.wall="#e8e2d4";pal.floor="#9a8266";pal.rug="#8B2FC9";name="Casa vazia";
+  }else if(kind==="house"&&b.homeCase){
+    w=gigantes?18:minusculos?10:12;h=gigantes?15:minusculos?9:10;
+    name=b.variant.name;
+    npcSpots=furnishCaseHome(b,w,h,f,pal);
   }else if(kind==="house"){
     var v=b.variant||cfg.variants[0];
     pal.wall=v.wall;pal.floor=v.floor;pal.rug=v.rug;name=v.name;
@@ -13739,7 +14024,7 @@ function interiorDefFor(b){
      maior, móveis enormes (furnScale no render) com escadinha humana
      ao lado, parede alta e porta larga com portinhola humana. Luz
      branca/clara levemente azulada, como todo interior. */
-  var iscale=gigantes?1.5:minusculos?0.55:1; /* rodada 68: interior tiny */
+  var iscale=b.homeCase?1:gigantes?1.5:minusculos?0.55:1; /* rodada 68: interior tiny */
   if(iscale!==1){
     w=Math.round(w*iscale);h=Math.round(h*iscale);
     F.forEach(function(m){m.x*=iscale;m.y*=iscale;m.w*=iscale;m.h*=iscale});
@@ -14483,6 +14768,7 @@ function enterCastleRoom(lk){
     triggerTx:lk.x,triggerTy:lk.y,faceAngle:player.faceAngle});
   interior.id=lk.toZone;interior.def=lk.def;interior.roomId=lk.roomId;
   player.zone=lk.toZone;
+  if(lk.def.cellLock)syncFamilyCellar(lk.def);
   var sp=findSpawnAwayFrom(lk.def,lk.def.doorTx,lk.def.doorTy,2.9);
   player.x=sp[0]*TILE;player.y=sp[1]*TILE;
   player.velX=0;player.velY=0;player.elev=0;player.faceAngle=Math.PI;
@@ -15834,12 +16120,145 @@ function creativeCat(uso){
 }
 
 /* ---- interiores de uma cidade reformada (Porto fase 1, Ferro Vivo fase 2) ---- */
+// Os moldes de mobília são reutilizáveis. Endereços, moradores e pistas pertencem a uma casa só.
+// Cada lista acompanha os lotes residenciais da cidade, sem contar guildas e comércios.
+var HOUSE_REGISTRY={
+  porto:{rescue:5,clue:6,names:["Casa de Zé Peixe","Casa da Viúva Marta","Solar dos Vela","Casa da Família Maré","Casebre de Tomás do Cais","Casa da Família Salmourão","Sobrado de Olga Sargaço","Casa de Irene do Farol","Vila dos Alísios"],
+    owner:"Otílio Salmourão",alibi:"Batem no assoalho? São as ondas. É, mesmo tão longe do cais.",
+    extras:[["Olga Sargaço","Coleciono cartas de náufragos. Uma delas veio com o lacre ainda quente."],["Irene do Farol","Acendo a janela quando o farol falha. Nunca achei que salvaria um barco com um pires de azeite."],["Dário Alísios","Minha bússola aponta sempre para a cozinha de casa. Só funciona de barriga vazia."]]},
+  gelida:{rescue:8,clue:2,names:["Casa da Família Lareira","Casa de Firmino da Ronda","Solar Pele Fina","Casa dos Nevasca","Chalé de Josefa da Neve","Casa dos Saleiros","Chalé de Ebba Floco","Casa de Miro da Aurora","Solar dos Sete Invernos","Casa de Olav do Fiorde"],
+    owner:"Ismar Sete Invernos",alibi:"O chão geme quando o gelo cede. Não desça. A última escada quebrou sob o peso de um homem.",
+    extras:[["Ebba Floco","O primeiro floco do ano caiu numa bota minha. Ainda não tive coragem de calçá-la."],["Miro da Aurora","Na terceira vigília, as luzes da serra escrevem nomes na neve."],null,["Olav do Fiorde","A baía congelou com meu barco em pé. Agora me chamam de dono da torre."]]},
+  pedra:{rescue:9,clue:7,names:["Casa da Família Trigo","Casa de Anselmo da Ronda","Solar Pedra Fina","Casa dos Estrada","Casebre de Josefa do Vento","Casa do Celeiro Velho","Casa dos Vale-Seco","Casa de Nora Ferradura","Vila dos Amieiros","Casa da Família Malhador"],
+    owner:"Abel Malhador",alibi:"A chave do porão sumiu no trigo. Digo, a do celeiro. Aqui nem há porão.",
+    extras:[["Ivo Vale-Seco","Um cavalo do rei voltou sozinho. A sela tinha uma marca de cera."],["Nora Ferradura","Não cobro pelo arquivo. Só me diga se achar o nome do meu irmão."],["Lauro Amieiros","Meus filhos dormem com a janela aberta para ouvir os grilos da planície."]]},
+  khem:{rescue:7,clue:8,names:["Casa da Família Tâmaras","Casa de Farid da Ronda","Solar Ouro Fino","Casa da Família Oásis","Casa de Amira da Areia","Casa dos Tamareiros","Casa de Hadi Alísio","Pátio dos Nahar","Casa de Soraya do Nilo","Casa de Zaki das Dunas"],
+    owner:"Rafi Nahar",alibi:"Está ouvindo alguém chamar por água? É o eco da cisterna seca.",
+    extras:[["Hadi Alísio","Se a areia chiar nos vasos, recolha a roupa. A tempestade está logo ali."],null,["Soraya do Nilo","Uma caravana me confiou esse baú. Voltaram todos os camelos, mas nenhum guia."],["Zaki das Dunas","Aprendi a ler estrelas antes de aprender letras. Péssimo negócio para quem recebe cartas."]]},
+  ferro:{rescue:5,clue:4,names:["Casa da Família Forja","Casa do Mineiro Rian","Solar dos Veio","Casa da Família Brasa","Casebre de Tomás da Fuligem","Casa dos Perdigão"],
+    owner:"Célio Perdigão",alibi:"Os golpes vêm da oficina vizinha. Três pancadas, uma pausa, três pancadas. Ouviu?"},
+  cinza:{rescue:5,clue:6,names:["Casa dos Varre-Cinza","Casa de Orestes do Vento","Solar Vidro Preto","Casa da Família Altura","Casa de Tomásia da Cinza","Casa da Família Escória","Casa de Dalva Quartzo"],
+    owner:"Adroaldo Escória",alibi:"Não pise no alçapão. O calor soltou as dobradiças. É só isso.",
+    extras:[["Dalva Quartzo","O vulcão derreteu meu telhado. A cera do baú continuou fria. Veja com seus olhos."]]},
+  aelindor:{rescue:8,clue:7,names:["Casa de Aeliana","Casa de Galadhor do Muro","Solar Miralune","Casa dos Folha Alta","Casa de Ninneth da Clareira","Casa dos Fios de Seda","Casa de Hélion do Bosque","Casa de Líria da Lua","Solar dos Vilarraiz"],
+    owner:"Lóren Vilarraiz",alibi:"As raízes embaixo da casa imitam vozes. Às vezes até pedem ajuda.",
+    extras:[["Hélion do Bosque","Os pássaros evitam a árvore atrás do solar. Nem o melro pousa lá."],["Líria da Lua","Meu irmão costurou a última pista no avesso da carta. Procure o selo vermelho."]]},
+  barba:{rescue:6,clue:9,names:["Casa da Família Minério","Casa de Halvar da Ronda","Solar Gema Fina","Casa de Astrid Forja","Casa de Sigrid da Pedra","Casa dos Carvoeiros","Casa da Família Pedra Oca","Casa de Hilda Cobre","Casa dos Montealto","Casa de Gunar do Sino"],
+    owner:"Odrin Pedra Oca",alibi:"Grades? Toda despensa decente tem grades. Os ratos por aqui são enormes.",
+    extras:[null,["Hilda Cobre","Mandei polir uma moeda e o ourives encontrou um mapa sob o rosto do rei."],["Erik Montealto","No veio mais fundo o ar sabe a cravo. Meu avô dizia que havia uma cidade lá embaixo."],["Gunar do Sino","A caixa de provas chegou antes do sino da meia-noite. O entregador não deixou pegadas."]]},
+  garra:{rescue:7,clue:5,names:["Casa de Morga Couro","Casa de Rukkar da Paliçada","Solar Osso Fino","Casa de Vorga Brasa","Casa de Uroka da Poeira","Casa dos Erveiros","Casa dos Brumados","Casa da Família Trincadente","Casa de Bartok Couro Seco","Casa de Inara da Vigia"],
+    owner:"Gruk Trincadente",alibi:"Ninguém passou por aqui. Principalmente ninguém de capa cinza e botas vermelhas.",
+    extras:[["Bór Brumado","A poeira esconde as pegadas, mas nunca o cheiro da ferrugem."],null,["Bartok Couro Seco","Tenho um tambor para cada ocasião. Falta um para quando os outros pedem silêncio."],["Inara da Vigia","As tochas se apagam sozinhas perto da última casa. Leve uma reserva."]]},
+  pedramae:{rescue:0,clue:1,names:["Casa dos Grã-Penedo","Casa de Torvald Muro"],
+    owner:"Brand Grã-Penedo",alibi:"Temos hóspedes dormindo lá embaixo. Acho melhor não tentar acordá-los."},
+  raizela:{rescue:0,clue:1,names:["Casa da Família Cardo","Casa de Folha-Velha"],
+    owner:"Tomé Cardo",alibi:"Vozes? Essa raiz é oca. Deve ser o vento se perdendo lá dentro."},
+  caixalta:{rescue:3,clue:2,names:["Casa de Lina Bloco","Casa de Pano-Velho","Casa de Rui Lata","Casa da Família Mola-Dupla"],
+    owner:"Bento Mola-Dupla",alibi:"O barulho sob o tapete é de um boneco de corda. Alguém esqueceu de desligar."}
+};
+var homeAddresses=[];
+function rescueHomeInfo(cityIndex){return homeAddresses[cityIndex]}
+function nameResidences(city,cfg,houses){
+  var row=HOUSE_REGISTRY[cfg.key],ci=CITIES.indexOf(city);
+  homeAddresses[ci]={};
+  houses.forEach(function(b,i){
+    var base=cfg.variants[i%cfg.variants.length],name=row.names[i];
+    var kind=i===row.rescue?"rescue":i===row.clue?"clue":null;
+    var extra=row.extras&&row.extras[i-6],cast=base.npcs;
+    if(kind==="rescue")cast=[[row.owner,"Anfitrião · "+city.name,"#783e39",3.5,4.5,row.alibi]];
+    else if(extra)cast=[[extra[0],name,base.rug,3.5,4.5,extra[1]]];
+    b.variant=Object.assign({},base,{name:name,npcs:cast});
+    if(kind)b.homeCase={ci:ci,kind:kind};
+  });
+}
+function furnishCaseHome(b,w,h,f,pal){
+  var v=b.variant,caseInfo=b.homeCase,clue=caseInfo.kind==="clue";
+  var tiny=b.city===RAIZELA,giant=b.city===PEDRA_MAE,scale=tiny? .65:giant?1.45:1;
+  pal.wall=v.wall;pal.floor=v.floor;pal.rug=v.rug;
+  var x=w-2.8*scale,y=1.3+1.4*scale;
+  caseInfo.x=x;caseInfo.y=y;
+  f(w*.29,h*.38,w*.44,h*.4,"rug");
+  f(1.15,1.15,2.1*scale,2.5*scale,"bed");
+  f(1.2,h-2.3*scale-.5,2.3*scale,1.25*scale,clue?"desk":"table");
+  f(w-2.6*scale,h-2.5*scale,.85*scale,.85*scale,clue?"plant":"barrel");
+  f(w/2-1.25*scale,1.2,2.5*scale,.7*scale,clue?"shelf":"fireplace");
+  if(!tiny){
+    f(1.2,h*.48,.9*scale,.9*scale,clue?"plant":"crate");
+    f(w-2.3*scale,h*.48,.9*scale,.9*scale,"lamp");
+  }
+  f(x-1.2*scale,y-.82*scale,2.4*scale,1.64*scale,clue?"sealedChest":"trapdoor");
+  var n=v.npcs[0];
+  return [{name:n[0],role:n[1],color:n[2],kind:"villager",tx:Math.floor(w*.31)+.5,
+    ty:Math.floor(h*.53)+.5,faceAngle:.6,
+    line:n[5]+(clue?" A guarda deixou um baú com lacre vermelho nos fundos. Pode abrir.":"")}];
+}
+function makeFamilyCellar(b){
+  var ci=b.homeCase.ci,city=b.city,giant=city===PEDRA_MAE,tiny=city===RAIZELA;
+  var w=giant?16:tiny?9:12,h=giant?13:tiny?9:10,x=w/2,y=giant?5:tiny?3:4;
+  var F=[],solids={},zone=b.zoneKey+":calabouco";
+  function f(a,c,fw,fh,kind){
+    F.push({x:a,y:c,w:fw,h:fh,kind:kind});
+    for(var ty=Math.floor(c);ty<c+fh-.01;ty++)
+      for(var tx=Math.floor(a);tx<a+fw-.01;tx++)solids[tx+","+ty]=1;
+  }
+  for(var i=0;i<w;i++){solids[i+",0"]=solids[i+","+(h-1)]=1}
+  for(var j=0;j<h;j++){solids["0,"+j]=solids[(w-1)+","+j]=1}
+  // O vão da cela ocupa apenas os tiles da porta. Os dois lados ficam bloqueados.
+  var left=Math.floor(x)-1,right=Math.ceil(x)+1;
+  f(1,y+.25,left-1,.5,"bars");
+  f(right,y+.25,w-1-right,.5,"bars");
+  F.push({x:left,y:y+.25,w:right-left,h:.5,kind:"cellLock"});
+  f(1.15,1.15,tiny?1.45:1.8,tiny? .8:1.9,"bed");
+  f(w-2,1.15,.8,.8,"lamp");
+  f(1.2,h-2.4,1.4,1.2,"crate");
+  f(w-2.5,h-2.4,1.2,1.2,"barrel");
+  if(!tiny){
+    f(w-3.7,h-2.4,1,1,"barrel");
+    f(1.2,y+1.3,1.65,1.4,"stove");
+    f(w-3.5,y+1.35,2.1,1.1,"desk");
+  }
+  var captive=makeEntity("npc",x*TILE,(y-(giant?1.8:1))*TILE);
+  captive.name=rescueHomeCaptive(ci);captive.npcKind="captive";
+  captive.child=[PORTO,AELINDOR,RAIZELA,CAIXALTA].indexOf(city)>=0;
+  captive.role=captive.child?"Criança desaparecida":"Pessoa desaparecida";
+  captive.zone=zone;captive.city=city;captive.color="#8f959d";captive.faceAngle=0;captive.stay=true;
+  captive.homeX=captive.x;captive.homeY=captive.y;
+  var def={kind:"familyCellar",level:-1,zone:zone,seed:b.interiorDef.seed+53,
+    name:"Calabouço · "+b.interiorName,w:w,h:h,doorTx:x,doorTy:h-1.15,spawnTx:x,spawnTy:h-2,
+    pal:{wall:"#615d5a",floor:"#695d4d",wood:"#74563d",wood2:"#49372c",rug:b.variant.rug},
+    solids:solids,furniture:F,signs:[],noWindows:true,wallH:giant?6.8:tiny?1.8:3.1,
+    furnScale:giant?2.4:tiny? .5:1,tinyDoor:tiny,giantDoor:giant,
+    captive:captive,cellLock:{left:left,right:right,row:y},npcSpots:[]};
+  return def;
+}
+function syncFamilyCellar(def){
+  var gate=def.cellLock;
+  if(!gate)return;
+  def.cleared=rescueHomeDone(interior.building.homeCase.ci,"rescue");
+  for(var i=gate.left;i<gate.right;i++){
+    var k=i+","+gate.row;
+    if(def.cleared)delete def.solids[k];else def.solids[k]=1;
+  }
+}
+function setupCaseHome(b){
+  var c=b.homeCase,zone=b.zoneKey,x=c.x,y=c.y;
+  homeAddresses[c.ci][c.kind]={name:b.interiorName,x:b.doorX/TILE,y:b.doorY/TILE};
+  if(c.kind==="rescue"){
+    var def=makeFamilyCellar(b);
+    var stair={building:b,fromZone:zone,toZone:def.zone,def:def,roomId:"calabouco",
+      verb:"Descer",question:"Descer pelo alçapão de ferro?",name:def.name,x:x,y:y,delta:-1};
+    interactables.push({kind:"castledoor",data:stair,zone:zone,x:x*TILE,y:y*TILE,label:"Descer pelo alçapão"});
+    interactables.push({kind:"exitdoor",data:b,zone:def.zone,x:def.doorTx*TILE,y:def.doorTy*TILE,label:"Voltar à casa"});
+    zone=def.zone;x=def.w/2;y=def.cellLock.row+.5;
+  }
+  interactables.push({kind:"homeCase",data:c,zone:zone,x:x*TILE,y:y*TILE,
+    label:c.kind==="rescue"?"Abrir a cela de "+rescueHomeCaptive(c.ci):"Examinar o baú lacrado"});
+}
 function setupCityInteriors(city){
   var cfg=REFORM[city.name];
-  var variants=cfg.variants;
   var houses=buildings.filter(function(b){
     return b.city===city&&(b.type==="house"||b.type==="minehouse")&&!b.guild});
-  houses.forEach(function(b,i){b.variant=variants[i%variants.length]});
+  nameResidences(city,cfg,houses);
   var forges=buildings.filter(function(b){return b.city===city&&b.type==="forge"});
   forges.forEach(function(b,i){b.forgeIdx=i});
   var cityBuildings=buildings.filter(function(b){return b.city===city});
@@ -15856,6 +16275,7 @@ function setupCityInteriors(city){
     if(doorInside){b.doorX=(b.x-0.9)*TILE;b.doorY=(b.y+b.h/2)*TILE}
     b.interiorDef=interiorDefFor(b);
     b.interiorName=b.interiorDef.name;
+    if(b.homeCase)setupCaseHome(b);
     interactables.push({x:b.doorX,y:b.doorY,kind:"door",data:b,zone:"world",
       label:"Entrar: "+b.interiorName});
     interactables.push({x:b.interiorDef.doorTx*TILE,y:b.interiorDef.doorTy*TILE,
@@ -15944,6 +16364,7 @@ function nearestInteract(){
     interactables.forEach(function(it){
       var iz=it.kind==="npc"?it.data.zone:(it.zone||"world");
       if(iz!==player.zone)return;
+      if(it.kind==="homeCase"&&rescueHomeDone(it.data.ci,it.data.kind))return;
       var x=it.kind==="npc"?it.data.x:it.x,y=it.kind==="npc"?it.data.y:it.y;
       if(stairTriggerLocked(it.kind,x,y))return;
       var d=Math.hypot(x-player.x,y-player.y);
@@ -16005,6 +16426,14 @@ function nearestInteract(){
 function doInteract(){
   var it=nearestInteract();if(!it||dialogOpen)return;
   if(it.kind==="privateBag"){recoverPrivateBag(it.data);return}
+  if(it.kind==="homeCase"){
+    if(!interior||player.dead||player.j72&&(player.j72.air||player.j72.dodge))return;
+    if(rescueHomeAction(it.data.ci,it.data.kind)){
+      syncFamilyCellar(interior.def);
+      R3.interiorKey=null;
+    }
+    return;
+  }
   /* rodada 72: convite de porta so com pes no chao, nunca no ar/nadando */
   if(player.j72&&(player.j72.air||player.j72.dodge||player.j72.water==="funda")&&
      (it.kind==="door"||it.kind==="exitdoor"||it.kind==="castledoor"))return;
@@ -35285,6 +35714,11 @@ function npcRig(n){
     else if(h3<0.78){o.backBasket=true;o.rollColor=n.color;}
     else o.backCape=shadeHex(n.color,-0.22);
   }
+  if(n.npcKind==="captive"){
+    o.sex=/^(Yrsa|Nina|Dália|Elin|Astrid|Lilo)$/.test(n.name)?"feminino":"masculino";
+    o.outfit={chest:{kind:"tshirt",color:"#6993a5",trim:"#dbc29f"},legs:{kind:"pants",color:"#554438"}};
+    if(n.child){o.scale*=.67;o.beard=false;o.hairStyle=o.sex==="feminino"?"tranca":"franja";o.face="redondo"}
+  }
   /* rei e estranho já têm capa longa; nada por cima dela */
   var rig=humanoidRig(o);
   if(n.npcKind==="forester"){
@@ -37404,7 +37838,7 @@ function buildInterior3D(){
   /* porão e prisão do castelo não têm janela: parede cheia, luz
      branca/clara dos lampiões (nunca laranja) */
   var winOk=!def.noWindows;
-  wallRun(0,0.5,W,0.5,wallH,winOk);
+  wallRun(0,0.5,W,0.5,wallH,winOk&&!interior.building.homeCase);
   wallRun(0.5,0,0.5,H,wallH,winOk);
   wallRun(W-0.5,0,W-0.5,H,wallH,winOk);
   wallRun(0,H-0.5,W/2-0.9,H-0.5,1.15,false);
@@ -37423,20 +37857,58 @@ function buildInterior3D(){
   }
   /* sem placa flutuante na porta: a dica "Sair para a rua" já guia */
   /* vigas do teto (sem fechar: luz e câmera entram) */
-  for(var bx=2;bx<W-1;bx+=3)
+  var caseRoom=!!interior.building.homeCase;
+  // Nas alas de investigação, deixe a linha de visão da câmera livre até a cela.
+  if(caseRoom){
+    var course=def.tinyDoor? .29:def.giantDoor? .85:.48;
+    var rows=Math.floor(wallH/course);
+    for(var band=0;band<rows;band++){
+      var span=course*2.9,shift=(band%2)*span/2;
+      for(var col=.74-shift;col<W-.74;col+=span){
+        var lo=Math.max(.74,col),hi=Math.min(W-.74,col+span-.027);
+        if(hi-lo<.08)continue;
+        var tone=hash(band+def.seed,col);
+        box((lo+hi)/2,(band+.5)*course,.689,hi-lo,course-.022,.072+tone*.03,
+          shadeHex(pal.wall,(tone-.5)*.24));
+      }
+    }
+    [.88,W-.88].forEach(function(x){
+      box(x,wallH/2,.9,.25,wallH,.25,pal.wood2);
+      [wallH*.15,wallH*.84].forEach(function(height){
+        box(x,height,.9,.3,wallH*.045,.3,"#443d36");
+      });
+    });
+    box(W/2,wallH-.04,.87,W-1.55,.22,.25,pal.wood2);
+  }
+  if(!caseRoom)for(var bx=2;bx<W-1;bx+=3)
     box(bx,wallH+0.32,H/2,0.22,0.2,H-0.6,pal.wood2).castShadow=false;
   /* lampiões pendurados */
   R3.interiorLamps=[];
-  [[W/2,H/2],[W/4,H/3],[3*W/4,H/3]].forEach(function(lp,i){
+  var lamps=caseRoom?[[1.28,H*.45],[W-1.28,H*.45]]:[[W/2,H/2],[W/4,H/3],[3*W/4,H/3]];
+  lamps.forEach(function(lp,i){
     cyl3(lp[0],wallH+0.1,lp[1],0.03,0.03,0.5,"#2b2b30");
     var globe=new THREE.Mesh(new THREE.SphereGeometry(0.21,12,10),
       new THREE.MeshStandardMaterial({color:new THREE.Color("#f4f9ff"),
         emissive:new THREE.Color("#dcecff"),emissiveIntensity:2.0,roughness:0.35}));
     globe.position.set(lp[0],wallH-0.25,lp[1]);grp.add(globe);
+    if(caseRoom){
+      globe.material.emissive.set("#fff1ca");
+      cyl3(lp[0],wallH-.08,lp[1],.1,.27,.16,"#5c4730");
+      cyl3(lp[0],wallH-.44,lp[1],.21,.13,.11,"#5c4730");
+      for(var strut=0;strut<4;strut++){
+        var ang=strut*Math.PI/2;
+        cyl3(lp[0]+.2*Math.cos(ang),wallH-.27,lp[1]+.2*Math.sin(ang),.022,.022,.31,"#6e583d");
+      }
+    }
     R3.interiorLamps.push(globe);
     if(i===0){
       var li=new THREE.PointLight(0xeef5ff,60,28,1.8);
-      li.position.set(lp[0],wallH-0.4,lp[1]);grp.add(li);
+      if(caseRoom){
+        li.position.set(W*.5,wallH-.25,H*.46);
+        li.intensity=def.giantDoor?80:def.tinyDoor?14:30;
+        li.color.set("#ffefd7");
+      }else li.position.set(lp[0],wallH-0.4,lp[1]);
+      grp.add(li);
     }
   });
   /* móveis (rodada 67: em Pedra-Mãe, móveis enormes via furnScale
@@ -37502,10 +37974,40 @@ function buildInterior3D(){
       box(cx,0.46,cz,m.w*0.92,0.92,m.h*0.92,"#9a7a52");
       box(cx,0.46,cz+m.h*0.47,m.w*0.94,0.14,0.05,pal.wood2);
       box(cx,0.9,cz,m.w*0.94,0.1,m.h*0.94,pal.wood);
-    }else if(m.kind==="chest"){
+    }else if(m.kind==="trapdoor"){
+      // Escotilha com tampa entreaberta, anel de latão e degraus em sombra.
+      box(cx,.06,cz,m.w,.10,m.h,"#191814");
+      for(var step=0;step<5;step++){
+        box(cx,.14+step*.034,m.y+(step+.5)*m.h/5,m.w*.83,.056,m.h*.16,step%2?"#55453a":"#43332a");
+      }
+      [-1,1].forEach(function(side){
+        box(cx+side*(m.w/2-.07),.23,cz,.14,.40,m.h,"#5f4934");
+        box(cx+side*(m.w/2-.08),.46,cz,.18,.09,m.h,"#a2875b");
+      });
+      box(cx,.83,m.y,m.w,1.48,.1,pal.wood2);
+      for(var slat=0;slat<6;slat++)box(m.x+(slat+.5)*m.w/6,.85,m.y+.06,m.w/6-.03,1.37,.1,pal.wood);
+      [.34,1.32].forEach(function(ht){box(cx,ht,m.y+.16,m.w,.11,.06,"#343232")});
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(.17,.038,6,16),mat("#cc994a",{metal:.66,rough:.32}));
+      ring.position.set(cx,1.11,m.y+.25);grp.add(ring);
+      box(cx,1.27,m.y+.2,.13,.15,.14,"#dcb05e");
+    }else if(m.kind==="chest"||m.kind==="sealedChest"){
       box(cx,0.42,cz,m.w,0.72,m.h,"#6a4a2e");
       box(cx,0.86,cz,m.w*1.02,0.18,m.h*1.02,"#7a5636");
       box(cx,0.62,cz+m.h/2+0.03,0.2,0.3,0.06,"#d9a441",{metal:0.7,rough:0.35});
+      if(m.kind==="sealedChest"){
+        [-1,1].forEach(function(side){
+          box(cx+side*.36*m.w,.5,cz,.12,.95,m.h+.07,"#493629");
+        });
+        box(cx,.99,cz,m.w*.5,.065,m.h*.62,"#e3c596");
+        box(cx,1.03,cz,.08,.025,m.h*.64,"#9f413b");
+        var ci=interior.building.homeCase.ci;
+        if(!rescueHomeDone(ci,"clue")){
+          cyl3(cx,1.08,cz,.18,.2,.09,"#ae342f");
+          cyl3(cx,1.135,cz,.09,.12,.035,"#dda646");
+          box(cx,1.01,cz+m.h*.47,.17,.07,.22,"#b3322b");
+          box(cx,.78,cz+m.h*.5+.06,.18,.53,.075,"#ae342f");
+        }
+      }
     }else if(m.kind==="plant"){
       cyl3(cx,0.3,cz,0.3,0.22,0.6,"#a8543c");
       var leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(0.52,1),
@@ -37581,7 +38083,8 @@ function buildInterior3D(){
       /* divisória da suíte / parede entre celas */
       box(cx,1.3,cz,m.w,2.6,m.h,pal.wall);
       box(cx,2.66,cz,m.w> m.h?m.w:0.46,0.14,m.w>m.h?0.46:m.h,pal.wood2);
-    }else if(m.kind==="bars"){
+    }else if(m.kind==="bars"||m.kind==="cellLock"){
+      if(m.kind==="cellLock"&&def.cleared)return;
       /* grades da cela: barras verticais de ferro + travessas */
       var horizB=m.w>m.h,lenB=horizB?m.w:m.h;
       var nB=Math.max(3,Math.round(lenB/0.42));
@@ -37595,7 +38098,7 @@ function buildInterior3D(){
           {metal:0.6,rough:0.45});
       });
       /* fechadura no meio da grade */
-      box(cx,1.15,cz+(horizB?0.12:0),0.22,0.34,0.12,"#d9a441",
+      if(!def.cellLock||m.kind==="cellLock")box(cx,1.15,cz+(horizB?0.12:0),0.22,0.34,0.12,"#d9a441",
         {metal:0.7,rough:0.35});
     }else if(m.kind==="bunk"){
       /* beliche dos servos: dois colchões, escadinha e postes */
@@ -38823,6 +39326,11 @@ function render(){
           kind:"npc",generic:!service});
       }
     });
+    // Não inserir cativos nos NPCs comuns. Eles não podem receber entregas nem dar missões.
+    if(interior&&interior.def.captive&&!interior.def.cleared){
+      var captive=interior.def.captive;
+      syncEntity(captive,npcRig,focus,dt);
+    }
     if(!interior)bots.forEach(function(b){
       var rig=syncEntity(b,botRig,focus,dt);
       if(!rig)return;
