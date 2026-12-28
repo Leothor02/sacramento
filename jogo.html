@@ -321,6 +321,7 @@
     border:2px solid rgba(201,162,90,.7);box-shadow:0 24px 60px rgba(0,0,0,.7)}
 /* A fala segue o NPC no mundo. Só as respostas usam uma área fixa. */
 #dialogOverlay.speaking{padding:0;background:transparent;backdrop-filter:none}
+body:has(#dialogOverlay.speaking) :is(#hotbar,#interactHint,#toast){visibility:hidden}
 .speaking .dialog,#chatSpeech{position:fixed;margin:0;padding:10px 18px;border:0;border-radius:0;overflow:visible;box-shadow:none;max-height:none;transform:none;animation:none;text-align:center;color:#fff7dc;font:600 clamp(16px,1.32vw,22px)/1.38 Georgia,serif;background:radial-gradient(ellipse,#080b0ff2 5%,#090d13bc 48%,transparent 73%);text-shadow:0 2px 2px black,0 0 3px #000,0 0 7px #000;-webkit-text-stroke:2px #080707;paint-order:stroke fill}
 #chatSpeech{pointer-events:none;z-index:19}
 .speaking #dlgTitle{color:#ffdb80;font:600 16px/1.3 Georgia;letter-spacing:.5px}
@@ -38610,6 +38611,25 @@ function buildWorkshopScene(def,grp){
   });
 }
 
+// A sala convencional tem malhas próprias. Texturas, materiais da paleta,
+// oficinas instanciadas e personagens têm ciclos de vida separados.
+function disposeRoom(room){
+  room.traverse(function(o){
+    if(o.isMesh)o.geometry.dispose();
+    if(o.isSprite){o.material.map.dispose();o.material.dispose()}
+    if(o.userData.roomMaterial)o.material.dispose();
+  });
+}
+function batchRoom(room){
+  var separate=new Set(R3.interiorLamps);
+  room.children.forEach(function(o){
+    if(!o.isMesh||o.userData.roomMaterial||o.material.transparent)separate.add(o);
+  });
+  mergeGroupMeshes(room,separate);
+  room.children.forEach(function(o){
+    if(o.userData.mergedGeo)o.receiveShadow=true;
+  });
+}
 function buildInterior3D(){
   var grp=R3.interiorGroup;
   var keepRig={};
@@ -38623,11 +38643,16 @@ function buildInterior3D(){
   });
   grp.children.slice().forEach(function(ch){
     if(ch.isInstancedMesh&&ch.userData.workshop)ch.dispose();
+    if(ch.userData.room)disposeRoom(ch);
     if(!ch.userData||!ch.userData.isRig)grp.remove(ch);
   });
   if(!interior)return;
   var def=interior.def,pal=def.pal,W=def.w,H=def.h;
   if(def.workshop)return buildWorkshopScene(def,grp);
+  var room=new THREE.Group();
+  room.userData.room=true;
+  grp.add(room);grp=room;
+  var inn=interior.building.creative&&interior.building.creative.tavern;
   function box(x,y,z,sx,sy,sz,color,opts){
     var m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),
       mat(color,opts||{rough:0.9}));
@@ -38640,12 +38665,15 @@ function buildInterior3D(){
     m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
     grp.add(m);return m;
   }
-  /* piso de tábuas com variação por faixa */
-  for(var fy=0;fy<H;fy++)for(var fx=0;fx<W;fx++){
-    var tone=hash(fx*3+def.seed,fy*7);
-    box(fx+0.5,-0.09,fy+0.5,1.02,0.18,1.02,
-      tone>0.75?pal.wood2:pal.floor).castShadow=false;
-  }
+  // Uma superfície contínua, sem faces de ladrilhos sobrepostas.
+  var stone=def.noWindows||def.castleRoom||def.kind==="church"||def.kind==="castle";
+  var floor=box(W/2,-.09,H/2,W,.18,H,pal.floor),uv=floor.geometry.attributes.uv;
+  floor.castShadow=false;
+  floor.material=new THREE.MeshStandardMaterial({color:stone?"#898379":inn?"#c09475":"#e4cdbc",
+    map:stone?flagstoneFloor().map:pierTimber(),roughness:.83});
+  floor.userData.roomMaterial=true;
+  for(var vi=0;vi<uv.count;vi++)
+    uv.setXY(vi,uv.getX(vi)*W/(stone?9:1.5),uv.getY(vi)*H/(stone?9:3.8));
   /* paredes: norte/leste/oeste cheias com janelas; sul mais baixa
      (lado da câmera padrão) para não esconder o cômodo */
   var wallH=def.wallH||3.1;
@@ -38716,18 +38744,33 @@ function buildInterior3D(){
     });
     box(W/2,wallH-.04,.87,W-1.55,.22,.25,pal.wood2);
   }
-  if(!caseRoom)for(var bx=2;bx<W-1;bx+=3)
-    box(bx,wallH+0.32,H/2,0.22,0.2,H-0.6,pal.wood2).castShadow=false;
+  if(!caseRoom){
+    for(var side of [-1,1]){
+      var wx=side===-1?.72:W-.72;
+      box(wx,.39,H/2,.16,.77,H-1.15,pal.wood);
+      box(wx,.82,H/2,.21,.09,H-1.15,pal.wood2);
+      for(var post=1;post<H-1;post+=4){
+        box(wx,wallH*.5,post,.24,wallH,.22,pal.wood2);
+        box(wx,wallH-.22,post,.36,.32,.37,pal.wood);
+      }
+    }
+    box(W/2,.37,.72,W-1.4,.74,.13,pal.wood);
+    box(W/2,.8,.72,W-1.4,.12,.2,pal.wood2);
+    for(var bx=1;bx<W-.8;bx+=3)
+      box(bx,wallH/2,.73,.2,wallH,.2,pal.wood2);
+  }
   /* lampiões pendurados */
   R3.interiorLamps=[];
-  var lamps=caseRoom?[[1.28,H*.45],[W-1.28,H*.45]]:[[W/2,H/2],[W/4,H/3],[3*W/4,H/3]];
+  // Deixe livre a vista do balcão e dos rostos pelo centro da sala.
+  var lamps=caseRoom?[[1.28,H*.45],[W-1.28,H*.45]]:[[W/4,H/3],[3*W/4,H/3]];
   lamps.forEach(function(lp,i){
     cyl3(lp[0],wallH+0.1,lp[1],0.03,0.03,0.5,"#2b2b30");
     var globe=new THREE.Mesh(new THREE.SphereGeometry(0.21,12,10),
       new THREE.MeshStandardMaterial({color:new THREE.Color("#f4f9ff"),
         emissive:new THREE.Color("#dcecff"),emissiveIntensity:2.0,roughness:0.35}));
     globe.position.set(lp[0],wallH-0.25,lp[1]);grp.add(globe);
-    if(caseRoom){
+    globe.userData.roomMaterial=true;
+    if(caseRoom||inn){
       globe.material.emissive.set("#fff1ca");
       cyl3(lp[0],wallH-.08,lp[1],.1,.27,.16,"#5c4730");
       cyl3(lp[0],wallH-.44,lp[1],.21,.13,.11,"#5c4730");
@@ -38738,12 +38781,12 @@ function buildInterior3D(){
     }
     R3.interiorLamps.push(globe);
     if(i===0){
-      var li=new THREE.PointLight(interior.building.creative&&interior.building.creative.tavern?0xffdba2:0xeef5ff,60,28,1.8);
+      var li=new THREE.PointLight(inn?0xffdba2:0xeef5ff,def.giantDoor?72:def.tinyDoor?10:27,28,1.8);
       if(caseRoom){
         li.position.set(W*.5,wallH-.25,H*.46);
         li.intensity=def.giantDoor?80:def.tinyDoor?14:30;
         li.color.set("#ffefd7");
-      }else li.position.set(lp[0],wallH-0.4,lp[1]);
+      }else li.position.set(W*.5,wallH+1.2,H*.43);
       grp.add(li);
     }
   });
@@ -38757,6 +38800,11 @@ function buildInterior3D(){
       var inner=box(cx,0.055,cz,m.w*0.82,0.03,m.h*0.82,pal.wall);
       inner.castShadow=false;inner.material=mat(pal.rug,{rough:1});
       inner.scale.set(0.92,1,0.92);
+      if(inn)for(var s of [-1,1]){
+        box(cx+s*(m.w*.5-.19),.066,cz,.068,.018,m.h-.24,"#daa457").castShadow=false;
+        for(var stitch=0;stitch<12;stitch++)
+          box(cx+s*(m.w*.5-.36),.078,m.y+.25+stitch*.5,.12,.014,.12,"#d49950").rotation.y=.7854;
+      }
     }else if(m.kind==="table"||m.kind==="desk"){
       box(cx,0.78,cz,m.w,0.1,m.h,pal.wood);
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){
@@ -38778,13 +38826,45 @@ function buildInterior3D(){
       box(cx,0.58,cz+0.15,m.w*0.92,0.18,m.h*0.86,m.color||pal.rug);
       box(cx,0.66,m.y+0.42,m.w*0.62,0.16,0.55,"#f3ead8");
       box(cx,0.75,m.y+0.08,m.w,1.1,0.12,pal.wood);
-    }else if(m.kind==="stove"||m.kind==="fireplace"){
-      box(cx,0.65,cz,m.w,1.3,m.h,m.kind==="stove"?"#4a4a52":"#8a7a68");
+    }else if(m.kind==="fireplace"){
+      var face=m.y+m.h,hearth=m.w,depth=m.h;
+      // Pedra, argamassa e grelha ocupam o mesmo espaço da lareira sólida.
+      box(cx,.74,cz-depth*.16,hearth*.98,1.46,depth*.66,"#382d28");
+      box(cx,.096,cz,hearth,.19,depth,"#57463d");
+      box(cx,.69,face-depth*.32,hearth*.64,1.02,.04,"#1e1310");
+      for(var row=0;row<5;row++)for(var side of [-1,1]){
+        box(cx+side*hearth*.387,.29+row*.21,face-depth*.245,hearth*.221,.201,depth*.45,
+          ["#907768","#725c50","#846657"][(row+side+1)%3]);
+      }
+      for(var i=-2;i<=2;i++)
+        box(cx+i*hearth*.196,1.32,face-depth*.245,hearth*.192,.22,depth*.45,i%2?"#876954":"#a2866c");
+      box(cx,1.5,cz,hearth,.135,depth,pal.wood2);
+      for(var row=0;row<6;row++){
+        var half=hearth*(.25-.018*Math.min(row,3));
+        for(var s of [-1,1])box(cx+s*half*.5,1.682+row*.229,cz-.17*depth,half-.013,.22,depth*.54,
+          (row+s+1)%3?"#8b5943":"#69493b");
+      }
+      for(var coal=-3;coal<=3;coal++){
+        var x=cx+hearth*coal*.069,h=.31+.44*hash(coal+4,19);
+        var flame=cyl3(x,.29+h*.45,face-.21*depth,.01,hearth*.068,h,"#ff7f17");
+        flame.rotation.z=.23*Math.cos(coal*2);
+        flame.material=mat("#ff8420",{emissive:coal%2?"#fa4512":"#ff840d",emissiveI:1.6});
+        cyl3(x,.32,face-.15*depth,hearth*.015,hearth*.06,h*.47,"#ffc25c").material=
+          mat("#ffd866",{emissive:"#ffad34",emissiveI:2.1});
+        box(x,.31,face-depth*.045,.029,.28,.04,"#322625");
+      }
+      box(cx,.33,face-.04*depth,hearth*.53,.049,.06,"#322625");
+      if(inn){
+        var coals=new THREE.PointLight(0xff7026,3.6,4.8,1.8);
+        coals.position.set(cx,.69,face+.29);grp.add(coals);R3.interiorLamps.push(coals);
+      }
+    }else if(m.kind==="stove"){
+      box(cx,0.65,cz,m.w,1.3,m.h,"#4a4a52");
       var fire=box(cx,0.42,cz+m.h/2+0.02,m.w*0.5,0.55,0.06,"#ff8a3e",
         {emissive:"#ff6a1e",rough:0.5});
       fire.castShadow=false;R3.interiorLamps.push(fire);
       cyl3(cx,1.85,m.y+0.3,0.16,0.19,1.2,"#5a5a62");
-      if(m.kind==="stove")cyl3(cx+0.3,1.42,cz,0.26,0.3,0.24,"#2b2b30");
+      cyl3(cx+0.3,1.42,cz,0.26,0.3,0.24,"#2b2b30");
     }else if(m.kind==="counter"){
       box(cx,0.55,cz,m.w,1.1,m.h,pal.wood);
       box(cx,1.14,cz,m.w+0.24,0.09,m.h+0.24,pal.wood2);
@@ -38934,12 +39014,14 @@ function buildInterior3D(){
       var brew=cyl3(cx,1.02,cz,0.56,0.56,0.08,"#7a5fd0");
       brew.material=new THREE.MeshStandardMaterial({color:new THREE.Color("#7a5fd0"),
         emissive:new THREE.Color("#5e3ae8"),emissiveIntensity:1.1,roughness:0.3});
+      brew.userData.roomMaterial=true;
       R3.interiorLamps.push(brew);
     }else if(m.kind==="lamp"){
       cyl3(cx,0.75,cz,0.09,0.13,1.5,"#8a6a34",{});
       var fl=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),
         new THREE.MeshStandardMaterial({color:new THREE.Color("#f4f9ff"),
           emissive:new THREE.Color("#dcecff"),emissiveIntensity:2.2,roughness:0.35}));
+      fl.userData.roomMaterial=true;
       fl.position.set(cx,1.65,cz);grp.add(fl);R3.interiorLamps.push(fl);
     }else if(m.kind==="doorway"){
       /* porta interna do salão (oeste, para os quartos): batente,
@@ -39019,6 +39101,7 @@ function buildInterior3D(){
       ice.material=new THREE.MeshStandardMaterial({
         color:new THREE.Color("#cfe8f8"),emissive:new THREE.Color("#7db8e8"),
         emissiveIntensity:0.35,roughness:0.25,transparent:true,opacity:0.88});
+      ice.userData.roomMaterial=true;
       box(cx,1.3,cz,m.w*0.7,0.12,m.h*0.7,"#eaf6ff").castShadow=false;
     }else if(m.kind==="bench"){
       box(cx,0.48,cz,m.w,0.12,m.h,pal.wood);
@@ -39071,6 +39154,7 @@ function buildInterior3D(){
     var title=textSprite(def.name,def.giantDoor?3.6:2.2,"#f0d48a");
     title.position.set(W/2,def.giantDoor?8.4:3.9,1.2);grp.add(title);
   }
+  batchRoom(grp);
 }
 /* ---------- muros habitáveis (visual): escada, tábuas do caminho de
    ronda, corrimão interno e placa da guilda — Porto e Ferro Vivo ---- */
@@ -39740,9 +39824,10 @@ function dayNight(focus){
     R3.hemi.intensity=1.05;
     R3.sun.color.set("#f4f8ff");R3.sun.intensity=0.85;
     if(R3.sun.shadow)R3.sun.shadow.intensity=0.55;
-    R3.lantern.color.set("#eaf2ff");R3.lantern.intensity=30;
+    R3.lantern.color.set("#ffedd8");R3.lantern.intensity=13;
     setContactLight(0.66);
     if(R3.interiorLamps)R3.interiorLamps.forEach(function(fl,i){
+      if(fl.isPointLight)fl.intensity=3.6+.24*Math.sin(timeNow*7)+.16*Math.cos(timeNow*11);
       if(fl.material&&fl.material.emissiveIntensity!==undefined)
         fl.material.emissiveIntensity=1.7+Math.sin(timeNow*9+i*2.1)*0.35});
     return nightAmt;
@@ -39962,7 +40047,8 @@ function render(){
   else focus={x:SPAWN.x/TILE,z:SPAWN.y/TILE,y:sampleH(SPAWN.x/TILE,SPAWN.y/TILE)};
   dayNight(focus);
   meadowNear(focus);
-  R3.lantern.position.set(focus.x,focus.y+2.6,focus.z);
+  // Afaste a luz de preenchimento dos cabelos, inclusive em saltos.
+  R3.lantern.position.set(focus.x-.85,focus.y+4.3,focus.z+.68);
   /* câmera em terceira pessoa suave */
   /* Câmera (ajuste do Leonardo 20:41): na cidade e no mundo aberto ela
      fica LONGE, olhando de cima, girável; PERTO só dentro de interior
