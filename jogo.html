@@ -17573,7 +17573,6 @@ function update(dt){
   }
   timeNow+=dt;advanceClock(dt*24/DAY_REAL_SECONDS); /* 1 dia = 15h reais */
   checkRegionTransition(dt);
-  if(player.ale)tavernCheck();
   shake=Math.max(0,shake-dt*22);
   if(particles.length>560)particles.splice(0,particles.length-560)
     .forEach(fxRelease);
@@ -17587,6 +17586,7 @@ function update(dt){
     bots.forEach(function(b){b.walk+=dt*4});
     return;
   }
+  if(player.ale)tavernCheck();
   /* erupção raríssima (~1x por mês do jogo, sem aviso na tela) */
   if(totalGameDays()>=nextEruptionDay)triggerEruption(false);
 
