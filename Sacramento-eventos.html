@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sacramento · Agenda de eventos</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0a1218;color:#f5ecd8;font:16px/1.48 system-ui}body{margin:0;background:radial-gradient(ellipse 80% 65% at 50% 0%,#23454870,transparent),linear-gradient(155deg,#0b1318,#101519);min-height:100vh}main{width:min(750px,93vw);margin:auto;padding:3.8vh 0}
+header{text-align:center}h1,h2{font:normal 34px Georgia,serif;margin:5px 0 12px}h2{font-size:22px}small{letter-spacing:5px;color:#e2bd7d;font-size:12px}p{color:#bac9cc;margin:8px 0 14px;font-size:15px}section{padding:16px 20px;background:#121f27;border:1px solid #42545b;margin-top:14px;border-radius:6px}label{display:flex;align-items:center;gap:9px;padding:6px 0}.dates label{display:block;color:#d9bc89;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:26px}input{accent-color:#77d0bb;font:inherit}input:not([type=checkbox]){width:100%;border:1px solid #48585d;background:#0d161b;padding:9px 10px;border-radius:4px;margin-top:6px;color:#eee}input[type=checkbox]{height:17px;width:17px;flex:none;margin:0}button,input::file-selector-button{padding:10px 17px;border:1px solid #8e7953;border-radius:4px;background:#253033;font:600 15px system-ui;color:#f5d7a3;cursor:pointer}button:first-child{background:#e7c282;color:#131b22}button:hover,input::file-selector-button:hover{filter:brightness(1.15)}button:disabled{opacity:.55}footer{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}output{display:block;color:#97e0c2;margin-top:15px}output.error{color:#ffad91}
+</style>
+<main>
+<header><small>SACRAMENTO</small><h1>Agenda de eventos</h1></header>
+<p>Escolha os chefes e o horário. Esta ferramenta gera uma cópia do jogo com um evento. Só quem abrir essa cópia participará. O arquivo original fica intacto.</p>
+<form>
+<section><h2>1. Arquivo do jogo</h2><input id="file" type="file" accept=".html" aria-label="HTML de Sacramento" required></section>
+<section><h2>2. Chefes únicos</h2>
+<div class="grid">
+<label><input type="checkbox" value="scorpion">Guardião do Sol Enterrado</label>
+<label><input type="checkbox" value="spider">Mãe da Floresta Negra</label>
+<label><input type="checkbox" value="wolf">Guardião do Lago Congelado</label>
+<label><input type="checkbox" value="elemental">Coração da Cinza</label>
+<label><input type="checkbox" value="dragaozinho">Dragãozinho da Copa</label>
+<label><input type="checkbox" value="mountaindragon">Dragão da Montanha de Barbaferro</label>
+<label><input type="checkbox" value="lavadragon">Dragão Jovem da Cratera</label>
+</div>
+<p>Os locais são sorteados a cada agendamento. Não há aviso de aparição nem marca no mapa. Cada chefe aparece uma vez por sessão. Reabrir o jogo inicia outra sessão.</p>
+</section>
+<section><h2>3. Horário local</h2>
+<div class="dates grid"><label>Início<input id="begin" type="datetime-local"></label><label>Fim<input id="finish" type="datetime-local"></label></div>
+<p>O evento usa o relógio do computador de cada jogador. Uma nova agenda substitui a anterior nesta cópia. Funciona sem servidor.</p>
+</section>
+<footer><button value="plan">Baixar jogo com evento</button><button value="clear">Baixar sem evento</button></footer>
+<output role="status"></output>
+</form>
+</main>
+<script>
+const $=sel=>document.querySelector(sel), local=d=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+$('#begin').value=local(new Date());
+$('#finish').value=local(new Date(Date.now()+3600000));
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const out=$('output'),buttons=document.querySelectorAll('button'),clear=e.submitter?.value==='clear';
+ buttons.forEach(b=>b.disabled=true);out.className='';out.textContent='Preparando a cópia…';
+ try{
+   const start=Date.parse($('#begin').value),end=Date.parse($('#finish').value);
+   const types=Array.from(document.querySelectorAll('input:checked'),x=>x.value);
+   if(!clear){
+     if(!types.length)throw Error('Selecione pelo menos um chefe.');
+     if(!(end>start&&end>Date.now()))throw Error('Confira os horários. O fim deve ser depois do início e ainda estar no futuro.');
+   }
+   const source=await $('#file').files[0].text();
+   const marker=/^var WORLD_EVENT=(?:null|\{[^\r\n]*\}); \/\/ agenda-sacramento$/gm;
+   if(source.match(marker)?.length!==1)throw Error('Use a versão atualizada do HTML de Sacramento. Não encontrei uma agenda compatível.');
+   const next=clear?null:{types,start,end,seed:crypto.getRandomValues(new Uint32Array(1))[0]};
+   const contents=source.replace(marker,()=>'var WORLD_EVENT='+JSON.stringify(next)+'; // agenda-sacramento');
+   const url=URL.createObjectURL(new Blob([contents],{type:'text/html;charset=utf-8'}));
+   const link=document.createElement('a');link.href=url;link.download=clear?'Sacramento-sem-evento.html':'Sacramento-evento.html';
+   link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   out.textContent=clear?'Cópia sem evento gerada.':'Cópia com evento gerada. Distribua esse HTML aos jogadores.';
+ }catch(err){out.className='error';out.textContent=err.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
+});
+</script>
+</html>
