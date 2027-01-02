@@ -7852,7 +7852,7 @@ var SHIELDS=[
  {id:"escudo_torre",name:"Escudo-Torre",icon:"🧱",block:0.78,price:820,size:1.45,color:"#7d868f",metal:true,desc:"Um escudão do tamanho de uma porta."},
  {id:"escudo_obsidiana",name:"Escudo de Obsidiana",icon:"🌑",block:0.84,price:1250,size:1.3,color:"#3a2c4e",metal:true,desc:"Quase uma muralha portátil, negra e brilhante."}
 ];
-function shieldById(id){for(var i=0;i<SHIELDS.length;i++)if(SHIELDS[i].id===id)return SHIELDS[i];return null}
+function shieldById(id){if(catalogShields&&catalogShields[id])return catalogShields[id];for(var i=0;i<SHIELDS.length;i++)if(SHIELDS[i].id===id)return SHIELDS[i];return null}
 function shieldBlock(){var s=shieldById(player.shieldId);return s?s.block:0.18}
 var AXE_PRICE=120;
 /* ================= ITENS DOS SLOTS 1/2/3 (configuráveis) ================= */
@@ -11316,7 +11316,7 @@ function recalcStats(){
   d.extreme=maxAttr>=24;
   if(d.extreme)d.damage=Math.round(d.damage*1.12);
   d.treeBonus=bonus;
-  applyTalents(d);
+  applyTalents(d);charmStats(d);brewStats(d);
   player.derived=d;player.maxHp=d.maxHp;player.maxMp=d.maxMp;player.maxStamina=d.maxStamina;
   // Só a progressão básica recupera pontos. O limite final inclui os bônus de equipamento.
   if(oldMaxHp&&d.maxHp>oldMaxHp)player.hp+=d.maxHp-oldMaxHp;
@@ -11336,6 +11336,10 @@ damageMonster=function(m,raw,opts){
     if(player.contraT>0){mult+=0.7;player.contraT=0;floater(player.x,player.y-52,"↩️ Contra-Ataque!","#a8e8b8",true)}
     if(dayT>0.72&&player.equippedRelic==="rel_floresta")mult+=0.25*player.derived.relicPower;
     /* habilidades iniciais das profissões */
+    if(m.drake){
+      var hit=opts&&opts.kind==="arrow"?"flecha":opts&&(opts.kind==="magic"||opts.kind==="fire")?"magia":"corpo a corpo";
+      if(hit===MOB_TYPES[m.drake].weak)mult+=.25;
+    }
     mult+=pathDamage(m,opts)+masteryDamage(m,opts);
     if(schoolKnown("guardiao")&&dungeon)mult+=pathRank("limiar")===3?.5:.3;
     if(opts&&opts.kind==="magic"&&pathRank("fluxo")===3)mult+=.15;
@@ -11944,7 +11948,7 @@ function handleDataAct(ev){
   else if(act==="equipArtifact"){equipArtifact(arg);if(menuOpen)renderMenuTab(null,true);else if(currentArtifactNpc)openArtifactShop(currentArtifactNpc);else openBag()}
   else if(act==="unequipArtifact"){player.artifactId=null;recalcStats();sfx("buy");toast("🏺 Artefato guardado na mochila","Nenhum artefato equipado agora.");refreshBagUI();updateHUD()}
   else if(act==="unequipShield"){player.shieldId=null;sfx("buy");toast("✋ Escudo guardado na mochila","Nada na mão esquerda agora.");refreshBagUI();updateHUD()}
-  else if(act==="equipShieldBag"){player.shieldId=arg;sfx("buy");refreshBagUI();updateHUD()}
+  else if(act==="equipShieldBag"){if(!player.ownedShields.includes(arg))return;if(catalogShields[arg]&&player.level<catalogShields[arg].level){toast("Escudo guardado","Requer nível "+catalogShields[arg].level);return}player.shieldId=arg;sfx("buy");refreshBagUI();updateHUD()}
   else if(act==="equipWeaponBag"){equipWeapon(arg);refreshBagUI()}
   else if(act==="subjobBack")renderMenuTab("personagem");
   else if(act==="cfgSound"){soundOn=!soundOn;if(soundOn)sfx("buy");renderMenuTab(null,true)}
@@ -12689,6 +12693,7 @@ function bagHtml(){
     html+='<p style="font-size:13px;color:#c9bb99">🏺 Nenhuma relíquia ainda. Relíquias dormem em <b>masmorras secretas</b> e com <b>chefes únicos</b> — ouça rumores dos NPCs. Informação vale mais que força.</p>';
   if(!spareCount)
     html+='<div class="emptyNote">Nenhum equipamento guardado na mochila por enquanto — o que você tirar do corpo vem para cá, e o que comprar nas lojas também.</div>';
+  html+='<p>Grimório e poções · <b>'+esc(keyLabel72(KEYBINDS72.grimorio))+'</b> · Conjurar · <b>'+esc(keyLabel72(KEYBINDS72.conjurar))+'</b> · <a style="color:#ffd78e" href="guia/" target="_blank" rel="noopener">Guia do mundo ↗</a></p>';
   /* itens e slots */
   html+='<div class="shopSection">🎯 Itens — coloque nos slots 1, 2 e 3</div>';
   Object.keys(ITEMS).forEach(function(id){
@@ -13231,11 +13236,13 @@ function bagCapacity(){
   extras(p.ownedArtifacts,p.artifactId);extras(p.relicsOwned,p.equippedRelic);
   p.ownedArmor.forEach(function(id){var a=armorById(id);if(!cat[id]&&(!a||p.equipment[a.slot]!==id))count++});
   if(cat[p.weaponId]>0)count--;
+  if(cat[p.shieldId]>0)count--;
   Object.values(p.equipment).forEach(function(id){if(id&&cat[id]>0)count--});
   (p.form71Items||[]).forEach(function(id){
     if(cat[id]>0&&(!D73_ITEM[id]||D73_ITEM[id].cat!=="arma"))count--;
   });
-  return {used:count,max:80+4*(p.attrs.for||0)+2*p.level};
+  var extra=(p.form71Items||[]).includes("cinto_de_carga")&&cat.cinto_de_carga&&p.level>=D73_ITEM.cinto_de_carga.nivel?15:0;
+  return {used:count,max:80+extra+4*(p.attrs.for||0)+2*p.level};
 }
 function configHtml(){
   var qBtns=[["auto","Automática"],["2","Alta"],["1","Média"],["0","Leve"]].map(function(q){
@@ -13412,6 +13419,7 @@ recalcStats=function(){
 var currentArmorer=null,currentArtifactNpc=null;
 function equipArmor(id){
   var a=armorById(id);if(!a||!player.ownedArmor.includes(id))return;
+  if(catalogArmor[id]&&player.level<a.level){toast("Peça guardada","Requer nível "+a.level);return}
   player.equipment[a.slot]=id;recalcStats();updateHUD();sfx("buy");
   toast(a.icon+" "+a.name+" equipado","Olha seu personagem: o visual mudou peça a peça.");
 }
@@ -17365,7 +17373,7 @@ function doInteract(){
     if(mn.quarry&&(player.dead||inFlight()||player.fallT>0||player.j72&&(player.j72.air||player.j72.dodge)))return;
     if(mineCooldown[k]&&timeNow<mineCooldown[k]){floater(it.x,it.y-40,"veio esgotado, volte depois","#cdbf9f");return}
     addProf("mineracao",3);
-    mineCooldown[k]=timeNow+45;player.swing=0.26;sfx("chop");
+    mineCooldown[k]=timeNow+45-5*toolGrade("picareta_de_");player.swing=0.26;sfx("chop");
     if(mn.quarry){
       /* Só troca o pão no primeiro lote e se os três atalhos ainda forem os iniciais. */
       var auto=player.inv.pedra===undefined&&player.slots.join(",")==="pocao,escudo,pao";
@@ -17379,6 +17387,7 @@ function doInteract(){
       buildHotbar();updateHUD();return;
     }
     var qty=(player.equippedRelic==="rel_rocha"?2:1)+(Math.random()<0.3?1:0);
+    qty+=toolGrade("picareta_de_");
     if(profBonus("mineracao")>0&&Math.random()<profBonus("mineracao"))qty++;
     player.loot[mn.mat]=(player.loot[mn.mat]||0)+qty;
     burst(it.x,it.y-10,"#c9d2dc",16,120);
@@ -18032,6 +18041,14 @@ function buildHotbar(){
     gear.onclick=function(ev){ev.stopPropagation();openSlotPicker(i)};
     wrap.appendChild(b);wrap.appendChild(gear);bar.appendChild(wrap);
   });
+  var activeArt=codexSpells.find(function(s){return s.id===player.codexArt});
+  var action=document.createElement("button");
+  action.className="skill";action.id="artButton";
+  action.innerHTML='<span class="sk">'+esc(keyLabel72(activeArt?KEYBINDS72.conjurar:KEYBINDS72.grimorio))+'</span>'+
+    '<span class="si">✧</span><span class="sl">'+(activeArt?'Conjurar':'Grimório')+'</span><span id="artCd" class="scd hidden"></span>';
+  action.title=(activeArt?activeArt.name+" · "+activeArt.mp+" MP · ":"")+"Grimório e oficina · "+keyLabel72(KEYBINDS72.grimorio);
+  action.onclick=activeArt?castArt:openGrimoire;
+  action.oncontextmenu=function(e){e.preventDefault();openGrimoire()};bar.appendChild(action);
 }
 /* chefes únicos em cenários escondidos (exploração recompensada) */
 function spawnUniqueBosses(){
@@ -18160,6 +18177,12 @@ function update(dt){
   update72(dt); /* rodada 72: pulo/esquiva/nado/cooldowns */
   player.atkCd=Math.max(0,player.atkCd-dt);player.swing=Math.max(0,(player.swing||0)-dt);
   player.flash=Math.max(0,(player.flash||0)-dt);
+  codexTick(dt);
+  var artCd=document.getElementById("artCd");
+  if(artCd){
+    var left=player.codexCd>0?String(Math.ceil(player.codexCd)):"";
+    if(artCd.textContent!==left){artCd.textContent=left;artCd.classList.toggle("hidden",!left)}
+  }
   player.defendT=Math.max(0,(player.defendT||0)-dt);
   player.elixirT=Math.max(0,(player.elixirT||0)-dt);
   player.contraT=Math.max(0,(player.contraT||0)-dt);
@@ -18500,10 +18523,11 @@ function update(dt){
       damageMonster(m,pr.dmg,{kind:"fire",color:"#f06423"})});
   }
   /* ---------- drops no chão ---------- */
+  var hookRadius=36+(player.zone==="world"?10*toolGrade("corda_com_gancho_de_"):0);
   drops=drops.filter(function(dr){
     dr.t+=dt;
     if(dr.t>90)return false;
-    if(!player.dead&&dr.zone===player.zone&&Math.hypot(dr.x-player.x,dr.y-player.y)<36){
+    if(!player.dead&&dr.zone===player.zone&&Math.hypot(dr.x-player.x,dr.y-player.y)<hookRadius){
       if(dr.kind==="gold"){player.gold+=dr.value;floater(player.x,player.y-42,"+"+dr.value+" 🪙","#ffd23e");sfx("coin")}
       else if(dr.kind==="loot"){player.loot[dr.value]=(player.loot[dr.value]||0)+1;
         floater(player.x,player.y-42,"+1 "+dr.value,"#a8d8f0")}
@@ -41782,6 +41806,7 @@ var KEYDEF72=[
   ["esquiva_esq","Pular para o lado esquerdo (esquiva)","q"],
   ["esquiva_dir","Pular para o lado direito (esquiva)","e"],
   ["voar","Vassoura do poente (nível 60) · voar / pousar","b"],
+  ["grimorio","Grimório e poções","k"],["conjurar","Conjurar técnica preparada","4"],
   ["pescar","Pescar (lançar / fisgar / recolher) — exige vara equipada","r"]
 ];
 var KEYBINDS72={},ACC72={duploToque:false,segurarSoco:false};
@@ -42118,6 +42143,8 @@ document.addEventListener("keydown",function(ev){
     else if(k===KEYBINDS72.esquiva_esq)startDodge72("esq");
     else if(k===KEYBINDS72.esquiva_dir)startDodge72("dir");
     else if(k===KEYBINDS72.voar)toggleBroom();
+    else if(combo72===KEYBINDS72.grimorio&&!ev.repeat)openGrimoire();
+    else if(combo72===KEYBINDS72.conjurar&&!ev.repeat)castArt();
     else if(k===KEYBINDS72.pescar)tryFish72();
     else if(k===KEYBINDS72.ataque_arma)attack();
     else if(k===KEYBINDS72.interagir)doInteract();
@@ -43050,6 +43077,31 @@ var D73_ITEM={},D73_CREATURE={},D73_OVERLAY={},D73_LIVRO={};
 DIST73.items.forEach(function(a){D73_ITEM[a[0]]={id:a[0],nome:a[1],cat:a[2],rar:a[3],nivel:a[4],
   precoSug:a[5],precoLoja:a[6],fonte:a[7],primaria:!!a[8],classe:vocationOf(a[9]),material:a[10],
   criaturaFonte:a[11],dano:a[12],cor:a[13]};});
+/* Equipamento dracônico. As matrizes usam o mesmo encaixe das demais peças. */
+var scaleRecipes=[
+  ["arco_dossel","Arco do Dossel","arco_composto_de_aelindor",0,23],
+  ["adaga_silva","Adaga de Silva","adaga_curva_do_aprendiz",0,21],
+  ["capa_fronde","Capa das Frondes","capa_de_viagem",0],
+  ["botas_orvalho","Botas de Orvalho","armadura_da_coroa_de_gelo_botas",0],
+  ["elmo_penhasco","Elmo do Penhasco","armadura_da_coroa_de_gelo_capacete",1],
+  ["calca_cume","Calça do Cume","armadura_da_coroa_de_gelo_calca",1],
+  ["escudo_escarpa","Escudo da Escarpa","escudo_torre_da_coroa_de_gelo",1],
+  ["anel_quartzo","Anel de Quartzo","anel_de_forca",1],
+  ["cajado_caldera","Cajado da Caldeira","cajado_arcano_do_aprendiz",2,32],
+  ["espada_fuligem","Espada de Fuligem","espada_longa_do_aprendiz",2,33],
+  ["armadura_fornalha","Couraça da Fornalha","armadura_da_coroa_de_gelo_peitoral_manto",2],
+  ["colar_magma","Colar de Magma","colar_de_espirito",2]
+];
+scaleRecipes.forEach(function(row){
+  var [id,nome,base,i,dano]=row,scale=["Escama de Folha","Escama de Montanha","Escama de Dragão"][i];
+  var cor=["#348469","#81a3c1","#ae4734"][i],rar=i?"épico":"raro";
+  D73_ITEM[id]=Object.assign({},D73_ITEM[base],{id:id,nome:nome,nivel:[7,15,14][i],material:scale,primary:false,
+    criaturaFonte:["Dragaozinho da Copa","Dragão da Montanha de Barbaferro","Dragão Jovem da Cratera"][i],
+    precoSug:null,precoLoja:null,fonte:"escamas",primaria:false,cor:cor,rar:rar,dano:dano||null});
+  var spec=Object.assign({},FORM71_ITEM_BY_ID[base],{id:id,nome:nome,cor:cor,material:scale,raridade:rar});
+  FORM71_ITEM_BY_ID[id]=spec;FORM71_I.push(spec);
+});
+
 // As 32 coleções usam os mesmos quatro encaixes das peças comuns.
 Object.values(D73_ITEM).forEach(function(it){
   if(it.cat!=="armadura"&&it.cat!=="armadura_cidade")return;
@@ -43061,7 +43113,7 @@ Object.values(D73_ITEM).forEach(function(it){
     kind:style[ix],color:it.cor,trim:shadeHex(it.cor,.42)};
   if(robe&&slot==="chest")visual.cape=shadeHex(it.cor,-.18);
   catalogArmor[it.id]={id:it.id,slot:slot,name:it.nome,icon:["🪖","🧥","👖","👢"][ix],
-    price:it.precoSug,level:it.nivel,bonus:{},visual:visual,desc:it.nome};
+    price:it.precoSug,level:it.nivel,bonus:armorStats(slot,it.nivel,robe,hide),visual:visual,desc:it.nome};
 });
 DIST73.creatures.forEach(function(a){D73_CREATURE[a[1]]={id:a[0],nome:a[1],nivel:a[2],material:a[3],
   base:a[4],teto:a[5],tipo:a[6]};});
@@ -43105,11 +43157,15 @@ function d73equipCatalog(id){
     player.weaponId=id;
   }
   if(id===BANK_ROD)return;
-  if(catalogArmor[id]){
+  if((catalogShields[id]||catalogArmor[id]||charmBonuses[id])&&player.level<it.nivel){toast("Na mochila","Requer nível "+it.nivel);return false}
+  if(catalogShields[id]){
+    if(player.ownedShields.includes(id))player.shieldId=id;
+  }else if(catalogArmor[id]){
     if(player.ownedArmor.includes(id))player.equipment[catalogArmor[id].slot]=id;
   }else if(FORM71_ITEM_BY_ID[id]){var slot=FORM71_ITEM_BY_ID[id].slot;player.form71Items=(player.form71Items||[]).filter(function(x){return !FORM71_ITEM_BY_ID[x]||FORM71_ITEM_BY_ID[x].slot!==slot});player.form71Items.push(id);}
   recalcStats();buildHotbar();updateHUD();}
 function d73give(id,qty){var st=d73state();st.owned[id]=(st.owned[id]||0)+(qty||1);
+  if(catalogShields[id]&&!player.ownedShields.includes(id))player.ownedShields.push(id);
   if(catalogArmor[id]&&!player.ownedArmor.includes(id))player.ownedArmor.push(id);
   d73registerWeapon(D73_ITEM[id]);
   if(id==="vara_de_pesca_de_bambu"){st.rod=true;player.fishingRod72=true;}}
@@ -43346,7 +43402,7 @@ function d73onKill(m){
 var _damageMonster73=damageMonster;
 damageMonster=function(m,raw,opts){var was=m&&!m.dead;
   var r=_damageMonster73(m,raw,opts);
-  if(was&&m.dead)d73onKill(m);return r;};
+  if(was&&m.dead){d73onKill(m);codexReward(m)}return r;};
 var _spawnMonster73=spawnMonster;
 spawnMonster=function(type,tx,ty,zone,scale){
   var m=_spawnMonster73(type,tx,ty,zone,scale);
@@ -44349,7 +44405,238 @@ function remapContinuousWorldNPCs(){
 
 applyContinuousWorldRemap();
 if(CONTINUOUS_ISLAND)expandHuntingGrounds();
-populateWorld();remapContinuousWorldNPCs();registerSewers();spawnUniqueBosses();buildMinimap();
+/* Expedições do códice. A distribuição do guia é extraída destas mesmas regras. */
+var drakes=[
+  ["dragaozinho",534,2721,480,36,145,"#689557","flecha",true],
+  ["mountaindragon",4373,505,1260,86,92,"#9badbb","magia",false],
+  ["lavadragon",5549,1494,1120,72,114,"#b64b2e","corpo a corpo",true]
+];
+function spawnDrakes(){
+  drakes.forEach(function(row){
+    var [id,x,y,hp,dmg,speed,color,weak,ranged]=row;
+    var info=DIST73.creatures.find(function(a){return a[0]===id});
+    var tile=huntPosition({x:x,y:y,r:9},0,[]);
+    if(!tile)return;
+    MOB_TYPES[id]={name:info[1],level:info[2],hp:hp,dmg:dmg,xp:hp,speed:speed,color:color,r:24,
+      shape:"beast",fieldBoss:true,ranged:ranged,weak:weak,loot:info[3]};
+    var m=spawnMonster(id,tile.x+.5,tile.y+.5,"world",1.6);
+    m.boss=m.unique=true;m.drake=id;
+  });
+}
+var codexSpells=[],codexBrews={},catalogShields={};
+function armorStats(slot,lvl,robe,hide){
+  var tier=Math.ceil(lvl/3),bonus={def:slot==="chest"?tier+1:tier};
+  bonus[slot==="boots"?"vel":robe?"int":hide?"agi":slot==="helmet"?"pre":"vit"]=tier;
+  return bonus;
+}
+var artsByName={
+  grito_de_guerra:["guerreiro barbaro","golpe"],
+  postura_de_muralha:["guerreiro cavaleiro","guarda"],
+  golpe_sismico:["guerreiro ferreiro","onda"],
+  juramento_de_ferro:["guerreiro paladino","cura"],
+  passo_silencioso:["ladino monge","passo"],
+  olho_do_cacador:["arqueiro reliqueiro","tiro"],
+  armadilha_de_espinhos:["arqueiro guardiao","raiz"],
+  danca_das_laminas:["ladino barbaro","onda"],
+  bola_de_fogo:["mago ferreiro","fogo"],
+  raizes_prendentes:["mago guardiao","raiz"],
+  dreno_de_alma:["mago ladino","dreno"],
+  cura_maior:["mago paladino","cura"],
+  nova_de_gelo:["mago cavaleiro","gelo"],
+  veu_de_nevoa:["mago monge reliqueiro","passo"]
+};
+function registerSpell(id,name,schools,level,kind,rank,boss){
+  var heal=kind==="cura",shield=kind==="guarda",dash=kind==="passo",area=kind==="onda"||kind==="gelo";
+  var scale=kind==="tiro"?1.35:area?.9:1.2;
+  var power=heal?10+rank*5:shield||dash?1+rank:Math.round((scale+.3*rank)*100);
+  var text=heal?"Recupera "+power+"% da vida máxima.":shield?"Defende por "+power+" s.":
+    dash?"Acelera o movimento em 45% por "+power+" s.":
+    power+"% do dano base "+(area?"em até 5 alvos próximos.":"em um alvo.")+
+    (kind==="dreno"?" Converte 25% do dano em vida.":kind==="raiz"||kind==="gelo"?" Lentidão por 2 s.":"");
+  codexSpells.push({id:id,name:name,schools:schools.split(" "),level:level,kind:kind,boss:boss,mp:6+rank*4,
+    power:power,range:shield||heal||dash?0:area?135:kind==="golpe"?105:kind==="tiro"?380:285,
+    cd:heal?15:dash||shield?12:area?8:5,desc:text});
+}
+Object.values(D73_ITEM).forEach(function(it){
+  if(it.cat==="magia"){
+    var parts=it.id.match(/^magia_(.+)_(i+)$/),spec=artsByName[parts[1]];
+    registerSpell(it.id,it.nome.replace(/^Magia: /,""),spec[0],it.nivel,spec[1],parts[2].length);
+  }
+  if(it.cat==="escudo"){
+    catalogShields[it.id]={id:it.id,name:it.nome,level:it.nivel,icon:"🛡️",color:it.cor,
+      size:it.id.includes("torre")?1.32:1,block:(35+Math.min(13,it.nivel)*3)/100};
+  }
+  if(it.cat!=="pocao")return;
+  var n=it.id.endsWith("_grande")?3:it.id.endsWith("_media")?2:1;
+  var effects={
+    vida_maior:{hp:20*n},mana_maior:{mp:22*n},furia:{damage:5*n},pedra:{defendT:2*n},
+    vento:{elixirT:3*n},olho_de_aguia:{hitChance:4*n},sorte:{luck:2*n},respiracao:{stamina:30*n},
+    calor:{hp:12*n,breadT:4*n},brasa:{damage:4*n,hp:6*n},visao_noturna:{critChance:3*n},peso_leve:{elixirT:2*n,stamina:15*n}
+  }[it.id.replace(/^pocao_de_|_(pequena|media|grande)$/g,"")];
+  var labels={hp:"% de vida",mp:"% de mana",stamina:" de vigor",breadT:" s de regeneração",elixirT:" s de velocidade",
+    defendT:" s de defesa",luck:" de sorte",damage:" de dano",hitChance:" p.p. de acerto",critChance:" p.p. de crítico"};
+  codexBrews[it.id]={effects:effects,desc:Object.keys(effects).map(function(key){
+    return "+"+effects[key]+labels[key]+(/^(luck|damage|hitChance|critChance)$/.test(key)?" por 45 s":"");
+  }).join(" · ")};
+});
+[
+ ["Bastião do casco","guerreiro",6,"guarda","Casco de Bronze"],
+ ["Coroa de brasas","mago",14,"fogo","Dragão Jovem da Cratera"],
+ ["Flecha da copa","arqueiro",9,"tiro","Dragaozinho da Copa"],
+ ["Sede do breu","ladino",12,"dreno","Mãe da Floresta Negra"],
+ ["Fratura da serra","barbaro",18,"onda","Dragão da Montanha de Barbaferro"],
+ ["Voto do inverno","cavaleiro",18,"gelo","Yeti Ancião"],
+ ["Luz de Khem","paladino",18,"cura","Faraó Esquecido"],
+ ["Tempera viva","ferreiro",20,"fogo","Coração da Cinza"],
+ ["Passo do lago","monge",18,"passo","Guardião do Lago Congelado"],
+ ["Domínio das raízes","guardiao",20,"raiz","Ancião Guardião das Raízes"],
+ ["Selo solar","reliqueiro",18,"golpe","Guardião do Sol Enterrado"]
+].forEach(function(a){registerSpell("eco_"+a[1],a[0],a[1],a[2],a[3],5,a[4])});
+function codexReward(m){
+  if(m.drake)dropItem(m.x,m.y,"loot",MOB_TYPES[m.drake].loot);
+  if(!m.boss)return;
+  var book=player.codexBosses||(player.codexBosses={});
+  codexSpells.forEach(function(s){
+    if(s.boss&&m.name.endsWith(s.boss)&&!book[s.id]){
+      book[s.id]=true;toast("Grimório · "+s.name,"Vitória registrada. Abra o grimório para ver os requisitos.");
+    }
+  });
+}
+function knowsArt(s){return s.schools.some(schoolKnown)}
+function spellReady(s){
+  return knowsArt(s)&&player.level>=s.level&&(!s.boss||player.codexBosses&&player.codexBosses[s.id]);
+}
+function castArt(){
+  if(!player||player.dead||inFlight()||dialogOpen||menuOpen||interior)return;
+  var s=codexSpells.find(function(v){return v.id===player.codexArt});
+  if(!s||!spellReady(s)){toast("Selecione uma magia","Grimório · "+keyLabel72(KEYBINDS72.grimorio));return}
+  if(player.codexCd>0||player.mp<s.mp){toast(s.name,player.codexCd>0?"Recarga · "+Math.ceil(player.codexCd)+" s":"Mana insuficiente");return}
+  var area=s.kind==="onda"||s.kind==="gelo";
+  if(s.range){
+    if(playerInCity())return;
+    var list=monsters.filter(function(m){return !m.dead&&!m.returning&&m.zone===player.zone&&dist(player,m)<=s.range&&
+      (!m.sewer||sewerClear(player.x,player.y,m.x,m.y))}).sort(function(a,b){return dist(player,a)-dist(player,b)});
+    if(!list.length){toast(s.name,"Sem alvo ao alcance.");return}
+    var chosen=list.includes(target)?target:list[0];
+    var kind=s.kind==="tiro"?"arrow":s.kind==="fogo"?"fire":s.kind==="golpe"||s.kind==="onda"?"phys":"magic";
+    (area?list.slice(0,5):[chosen]).forEach(function(m){
+      var hp=m.hp;
+      damageMonster(m,player.derived.damage*s.power/100,{kind:kind,noMiss:true,color:kind==="fire"?"#ff9955":"#93cdf9"});
+      if(m.hp<hp){
+        if(s.kind==="gelo"||s.kind==="raiz")m.slowT=Math.max(2,m.slowT||0);
+        if(s.kind==="dreno")player.hp=Math.min(player.maxHp,player.hp+Math.round((hp-Math.max(m.hp,0))*.25));
+      }
+    });
+  }else if(s.kind==="cura")player.hp=Math.min(player.maxHp,player.hp+Math.round(player.maxHp*s.power/100));
+  else if(s.kind==="passo")player.elixirT=Math.max(player.elixirT||0,s.power);
+  else player.defendT=Math.max(player.defendT||0,s.power);
+  player.mp=Math.max(0,player.mp-s.mp);player.codexCd=s.cd;burst(player.x,player.y,"#86cee8",18,116);
+  floater(player.x,player.y-45,s.name,"#ffe9a8");updateHUD();
+}
+function brewStats(d){
+  if(!player.codexBuff||!(player.codexBuffT>0))return;
+  var e=codexBrews[player.codexBuff].effects;
+  d.damage+=e.damage||0;d.luck+=e.luck||0;
+  d.hitChance=Math.min(1,d.hitChance+(e.hitChance||0)/100);
+  d.critChance=Math.min(.8,d.critChance+(e.critChance||0)/100);
+}
+function drinkBrew(id){
+  var brew=codexBrews[id],st=d73state();
+  if(!brew||!st||!(st.owned[id]>0)||player.level<D73_ITEM[id].nivel||player.dead||inFlight()||player.brewCd>0)return;
+  st.owned[id]--;player.brewCd=10;
+  var e=brew.effects;
+  player.hp=Math.min(player.maxHp,player.hp+Math.round(player.maxHp*(e.hp||0)/100));
+  player.mp=Math.min(player.maxMp,player.mp+Math.round(player.maxMp*(e.mp||0)/100));
+  player.stamina=Math.min(player.maxStamina,player.stamina+(e.stamina||0));
+  ["breadT","elixirT","defendT"].forEach(function(k){if(e[k])player[k]=Math.max(e[k],player[k]||0)});
+  if(e.damage||e.hitChance||e.critChance||e.luck){player.codexBuff=id;player.codexBuffT=45;recalcStats()}
+  closeDialog();sfx("potion");toast(D73_ITEM[id].nome,brew.desc);updateHUD();
+}
+function codexTick(dt){
+  if(player.codexCd>0)player.codexCd-=dt;
+  if(player.brewCd>0)player.brewCd-=dt;
+  if(player.codexBuffT>0&&(player.codexBuffT-=dt)<=0){player.codexBuff=null;recalcStats()}
+}
+function openGrimoire(){
+  if(!player||player.dead||dialogOpen||menuOpen||inFlight())return;
+  var html='<p>As técnicas comuns são aprendidas ao atingir o nível com a escola ativa. As exclusivas também exigem a vitória indicada. A recarga é compartilhada.</p>';
+  var brews=Object.keys(codexBrews).filter(function(id){return d73state().owned[id]>0});
+  if(brews.length){
+    html+='<div class="shopSection">Poções · intervalo de 10 s</div><p>Um novo bônus de 45 s substitui o anterior.</p>';
+    brews.forEach(function(id){
+      var it=D73_ITEM[id];
+      html+='<div class="itemRow"><div class="imain"><b>'+it.nome+' × '+d73state().owned[id]+'</b><div class="idesc">Nv. '+it.nivel+' · '+codexBrews[id].desc+'</div></div><button class="btn smallBtn" data-brew="'+id+'" '+(player.level<it.nivel||player.brewCd>0?'disabled':'')+'>'+(player.brewCd>0?Math.ceil(player.brewCd)+' s':'Beber')+'</button></div>';
+    });
+  }
+  html+='<div class="shopSection">Magias e técnicas</div>';
+  codexSpells.filter(knowsArt).sort(function(a,b){return a.level-b.level}).forEach(function(s){
+    html+='<div class="itemRow"><div class="imain"><b>'+s.name+'</b> · Nv. '+s.level+'<div class="idesc">'+s.desc+' '+s.mp+' MP · '+s.cd+' s'+
+      (s.boss?'<br>'+(player.codexBosses&&player.codexBosses[s.id]?'Vitória registrada · ':'Derrote ')+s.boss:'')+'</div></div>'+
+      '<button class="btn smallBtn" data-spell="'+s.id+'" '+(spellReady(s)?'':'disabled')+'>'+(s.id===player.codexArt?'Ativa':'Preparar')+'</button></div>';
+  });
+  showDialog("Grimório","Conjurar com "+keyLabel72(KEYBINDS72.conjurar),html,playerInCity()?[{label:"Oficina da cidade",fn:workshop,keepOpen:true,primary:true},{label:"Fechar"}]:null);
+}
+document.getElementById("dlgBody").addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-spell],[data-brew]");
+  if(!b||!dialogOpen||!player||player.dead)return;
+  if(b.dataset.brew){drinkBrew(b.dataset.brew);return}
+  var s=codexSpells.find(function(s){return s.id===b.dataset.spell});
+  if(!s||!spellReady(s))return;
+  player.codexArt=s.id;buildHotbar();closeDialog();toast(s.name,"Conjure com "+keyLabel72(KEYBINDS72.conjurar));
+});
+var toolRecipes=[],charmBonuses={
+  anel_de_forca:["damage",2,"Dano"],anel_de_agilidade:["dodge",.01,"Esquiva"],colar_de_espirito:["mpRegen",.6,"Mana/s"],
+  amuleto_de_sorte:["luck",3,"Sorte"],brinco_de_percepcao:["perception",2,"Percepção"],pulseira_de_vigor:["staminaRegen",1,"Vigor/s"],
+  cinto_de_carga:["capacity",15,"Carga"],capa_de_viagem:["moveSpeed",6,"Velocidade"],capa_de_sombra:["dodge",.02,"Esquiva"],
+  luvas_de_precisao:["hitChance",.02,"Acerto"],grevas_de_vento:["moveSpeed",7,"Velocidade"],tiara_de_sabedoria:["mpRegen",1,"Mana/s"],
+  capa_fronde:["dodge",.03,"Esquiva"],anel_quartzo:["damage",5,"Dano"],colar_magma:["mpRegen",1.5,"Mana/s"]
+};
+["picareta_de_","corda_com_gancho_de_"].forEach(function(prefix){
+  ["ferro","aco","obsidiana"].forEach(function(m,i){
+    toolRecipes.push([prefix+m,["Madeira","Minério da Floresta","Fragmento de Obsidiana"][i],i+1]);
+  });
+});
+function toolGrade(prefix){
+  var st=player.dist73;if(!st)return 0;
+  for(var i=2;i>=0;i--){
+    var id=prefix+["ferro","aco","obsidiana"][i];
+    if(st.owned[id]>0&&player.level>=D73_ITEM[id].nivel)return i+1;
+  }
+  return 0;
+}
+function charmStats(d){
+  (player.form71Items||[]).forEach(function(id){
+    var bonus=charmBonuses[id];
+    if(!bonus||bonus[0]==="capacity"||!player.dist73||!player.dist73.owned[id]||player.level<D73_ITEM[id].nivel)return;
+    d[bonus[0]]+=bonus[1];
+  });
+  d.hitChance=Math.min(1,d.hitChance);d.dodge=Math.min(.5,d.dodge);
+}
+function craftList(){
+  return toolRecipes.concat(scaleRecipes.map(function(a){return [a[0],D73_ITEM[a[0]].material,1]}));
+}
+function workshop(){
+  if(!playerInCity()||player.dead||!dialogOpen)return;
+  var html='<p>A melhor picareta e a melhor corda da mochila funcionam automaticamente no nível indicado. Recolha as escamas dos dragões para fabricar equipamentos.</p>';
+  craftList().forEach(function(a){
+    var it=D73_ITEM[a[0]],count=player.loot[a[1]]||0;
+    html+='<div class="itemRow"><div class="imain"><b>'+it.nome+'</b> · Nv. '+it.nivel+'<div class="idesc">'+a[1]+' · '+count+'/'+a[2]+'</div></div>'+
+      '<button class="btn smallBtn" data-scale="'+it.id+'" '+(count<a[2]||player.level<it.nivel?'disabled':'')+'>Forjar</button></div>';
+  });
+  showDialog("Oficina da cidade","Ferramentas e escamas",html);
+}
+document.getElementById("dlgBody").addEventListener("click",function(e){
+  var btn=e.target.closest("[data-scale]");
+  if(!btn||!dialogOpen||!playerInCity()||player.dead)return;
+  var recipe=craftList().find(function(a){return a[0]===btn.dataset.scale});
+  if(!recipe)return;
+  var [id,mat,n]=recipe,it=D73_ITEM[id];
+  if(!(player.loot[mat]>=n)||player.level<it.nivel)return;
+  player.loot[mat]-=n;d73give(id,1);
+  sfx("buy");toast(it.nome,"Peça criada e guardada na mochila.");updateHUD();workshop();
+});
+
+populateWorld();remapContinuousWorldNPCs();registerSewers();spawnUniqueBosses();spawnDrakes();buildMinimap();
 init3D(); /* começa a montar o mundo em etapas já na tela de criação */
 camera.x=SPAWN.x-VW/2;camera.y=SPAWN.y-VH/2;
 var lastT=performance.now();
