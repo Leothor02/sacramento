@@ -191,11 +191,13 @@ function home() {
             ["gear", "Equipamentos", "weapons"],
             ["use", "Consumíveis", "bag"],
             ["craft", "Materiais", "spark"],
+            ["trail", "Trilhas", "paw"],
             ["fav", "Salvos", "mark"],
           ]
         : [
             ["all", "Todos", "grid"],
             ["mob", "Criaturas", "paw"],
+            ["trail", "Trilhas", "pin"],
             ["boss", "Chefes", "crown"],
             ["plan", "Projetos", "spark"],
             ["fav", "Salvos", "mark"],
@@ -221,6 +223,7 @@ function art(o, k) {
       "oficios",
       "objetos",
       "magias",
+      "oficina",
       "selva",
       "vale",
       "abismo",
@@ -234,7 +237,9 @@ function art(o, k) {
     "%";
   let src = `img/${s}.webp`,
     hue = 0;
-  if (k === "itens" && i !== undefined) {
+  const trail = ["trilhas", "forja", "oficina"].includes(s);
+  const high = k === "bestiario" && ["jade", "cinza", "cadinho"].includes(o.id);
+  if (k === "itens" && i !== undefined && !trail) {
     if (o.color) {
       let [r, g, b] = o.color
         .slice(1)
@@ -252,7 +257,7 @@ function art(o, k) {
       hue = { raro: 190, incomum: 18, épico: 265, lendário: 340 }[o.rar] || 0;
     if (o.cat === "Poções" || o.cat === "Magias") hue = 0;
   }
-  return `<div class="art ${k === "itens" ? "item" : ""}" role="img" aria-label="${esc(o.n)}">${i === undefined ? `<img class="paint" loading="lazy" alt="" src="${src}">` : `<div class="paint sheet" style="--image:url('${src}');--pos:${pos};--sz:${z * 100}% ${z * 100}%;filter:hue-rotate(${hue}deg)"></div>`}</div>`;
+  return `<div class="art ${k === "itens" ? "item" : ""}" role="img" aria-label="${esc(o.n)}">${i === undefined ? `<img class="paint" loading="lazy" alt="" src="${src}">` : `<div class="paint sheet${trail ? " trailSheet" : ""}${high ? " highPortrait" : ""}" style="--image:url('${src}');--pos:${pos};--sz:${z * 100}% ${z * 100}%;filter:hue-rotate(${hue}deg)"></div>`}</div>`;
 }
 function value(name, glyph, num) {
   return `<span class="value ${glyph}" title="${name}" aria-label="${name} ${num}">${icon(glyph)}${num}</span>`;
@@ -308,6 +313,7 @@ function draw() {
     craft: ["Materiais", "Gemas e runas", "Pedras de habilidade", "Sementes"],
   };
   const matches = {
+    trail: (o) => o.recipes || D.spells[o.id]?.prey || /^(trilhas|forja):/.test(o.im),
     mob: (o) => !o.b && o.pt,
     boss: (o) => o.b && (o.pt || o.mode === "Evento"),
     plan: (o) => o.mode === "Projeto",
@@ -462,11 +468,16 @@ function monster(o) {
   if (o.fl?.length)
     location += `<details><summary>Andares e atributos por encontro</summary>${o.fl.map(([i, f, l, h, a]) => fact(esc(places[i].n) + (places[i].n.startsWith("Coliseu") ? " · +" : " · −") + f, "Nv. " + l + " · " + fmt(h) + " PV · " + fmt(a) + " ATQ")).join("")}</details>`;
   html += section("Onde encontrar", location);
+  if (o.recipes) html += section(
+    "Oficina da cidade",
+    "<p>O material tem 55% de chance de cair a cada vitória. Abra o grimório com K dentro de uma cidade para usá-lo.</p>" +
+      o.recipes.map((id) => chip("itens", id)).join(""),
+  );
   const unlock = Object.values(D.spells).filter(
-    (s) => s.boss && norm(s.boss) === norm(o.n),
+    (s) => s.prey === o.id || (s.boss && norm(s.boss) === norm(o.n)),
   );
   html += section(
-    "Magia exclusiva",
+    o.recipes ? "Técnica de caça" : "Magia exclusiva",
     unlock.map((s) => chip("itens", s.id)).join(""),
   );
   return (
@@ -479,7 +490,7 @@ function monster(o) {
 }
 function spell(s) {
   const boss = s.boss && bossName(s);
-  return `<div class="spell">${page === "classes" ? art(by.itens.get(s.id), "itens") : ""}<strong>${esc(s.name)}</strong><span>Nv. ${s.level} · ${s.mp} MP · ${s.cd} s</span><p>${esc(s.desc)}</p>${boss ? "Exclusiva · Derrote " + chip("bestiario", boss.id) : "<small>Automática com a escola ativa</small>"}</div>`;
+  return `<div class="spell">${page === "classes" ? art(by.itens.get(s.id), "itens") : ""}<strong>${esc(s.name)}</strong><span>Nv. ${s.level} · ${s.mp} MP · ${s.cd} s</span><p>${esc(s.desc)}</p>${boss ? "Exclusiva · Derrote " + chip("bestiario", boss.id) : s.prey ? "Vença " + s.need + " vezes · " + chip("bestiario", s.prey) : "<small>Automática com a escola ativa</small>"}</div>`;
 }
 function detailText(o) {
   if (page === "bestiario") return monster(o);
@@ -513,8 +524,12 @@ function detailText(o) {
       ) +
       section(
         "Como conseguir",
-        `<p>${s ? (s.boss ? "Vença o chefe indicado e atinja o nível mínimo com a escola ativa." : "Alcance o nível indicado com a escola ativa, em qualquer região.") + " Abra o grimório com K, prepare a técnica e use 4 para conjurar." : esc(o.source || (!o.fromMob ? "Origem sem confirmação." : ""))}</p>` +
+        `<p>${s ? (s.prey ? "Alcance o nível mínimo com a escola ativa. Vitórias anteriores contra a espécie também contam." : s.boss ? "Vença o chefe indicado e atinja o nível mínimo com a escola ativa." : "Alcance o nível indicado com a escola ativa, em qualquer região.") + " Abra o grimório com K, prepare a técnica e use 4 para conjurar." : esc(o.source || (!o.fromMob ? "Origem sem confirmação." : ""))}</p>` +
           (o.fromMob || []).map((id) => chip("bestiario", id)).join(""),
+      ) +
+      section(
+        "Receitas da oficina",
+        (o.recipes || []).map((id) => chip("itens", id)).join(""),
       ) +
       section(
         "Materiais da receita",

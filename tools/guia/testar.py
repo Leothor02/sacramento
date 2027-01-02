@@ -45,6 +45,27 @@ with sync_playwright() as pw:
             kinds,
         ),
     )
+    p.locator("[data-tab=trail]").click()
+    assert p.locator("article").count() == 10
+    p.locator('.open[href="#bestiario/recife"]').click()
+    p.locator('dialog a[href="#itens/trilha_guerreiro"]').click()
+    p.wait_for_selector('dialog a[href="#bestiario/recife"]')
+    assert "Vença 3 vezes" in p.locator("dialog").inner_text()
+    p.locator('dialog a[href="#bestiario/recife"]').first.click()
+    crab = next(m for m in data["bestiario"] if m["id"] == "recife")
+    material = crab["loot"][0]
+    p.locator(f'dialog a[href="#itens/{material}"]').click()
+    p.wait_for_selector('dialog a[href="#itens/escudo_farol"]')
+    assert "Receitas da oficina" in p.locator("dialog").inner_text()
+    p.locator('dialog a[href="#itens/espada_facho"]').click()
+    p.wait_for_selector('dialog a[href="#bestiario/recife"]')
+    p.locator("dialog").get_by_text("3× Coral de farol", exact=True).wait_for()
+    p.locator(".close").click()
+    p.wait_for_selector("dialog", state="hidden")
+    p.locator("[data-tab=trail]").click()
+    assert p.locator(".count").text_content() == "43 resultados"
+    p.locator('nav a[href="#bestiario"]').click()
+    p.wait_for_selector('.open[href="#bestiario/werewolf"]')
     p.locator(".star").first.click()
     p.reload()
     p.locator("[data-tab=fav]").click()
@@ -77,7 +98,7 @@ with sync_playwright() as pw:
     p.locator('nav a[href="#itens"]').click()
     p.wait_for_selector("#rar")
     p.select_option("#filter", "Poções")
-    assert p.locator(".count").text_content() == "53 resultados"
+    assert p.locator(".count").text_content() == "56 resultados"
     p.select_option("#sort", "hi")
     p.locator('[data-pg="2"]').click()
     p.locator('nav a[href="#classes"]').click()

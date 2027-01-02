@@ -26,5 +26,6 @@ with sync_playwright() as pw:
       R3.renderer.render=updateHUD=snapCamera=showZoneLoading=toast=()=>{};
     }""")
     print(page.evaluate((here / 'testar_reinos.js').read_text()))
+    print(page.evaluate((here / "testar_trilhas.js").read_text()))
     assert not errors, errors
     browser.close()

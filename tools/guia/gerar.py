@@ -44,7 +44,7 @@ def game(p):
 with sync_playwright() as pw:
     b, t = game(pw)
     data = t.evaluate("""()=>{
- let out={};for(let k of "toolRecipes charmBonuses ART75 catalogShields catalogArmor codexBrews codexSpells VOCATION_ALIASES D73_ITEM PATH_LEVELS CLASSES WEAPONS SHIELDS ITEMS LOOT_PRICES MOB_TYPES QUESTS ATTRS RELICS ARMOR SLOT_NAMES BOOKS ARTIFACTS DIST73 FOOD76 FORM71_C FORM71_I PROFS RACES ORIGINS SCHOOL_DATA SCHOOL_ORDER VOCATION_PATHS TALENTS ADVANCED_PATHS COMBAT_TESTS CROWNS PATH_PASSIVES SPECIALIZATIONS SEWER_WARDS DUNGEONS MAIN_BOSSES MAIN_POOLS MINE_NODES CRAFT_MATS HUNT_ZONES BIOME_NAMES PORTALS FUSIONS QUEST_MATS".split(' '))out[k]=window[k];
+ let out={};for(let k of "TRAIL_SHEETS toolRecipes charmBonuses ART75 catalogShields catalogArmor codexBrews codexSpells VOCATION_ALIASES D73_ITEM PATH_LEVELS CLASSES WEAPONS SHIELDS ITEMS LOOT_PRICES MOB_TYPES QUESTS ATTRS RELICS ARMOR SLOT_NAMES BOOKS ARTIFACTS DIST73 FOOD76 FORM71_C FORM71_I PROFS RACES ORIGINS SCHOOL_DATA SCHOOL_ORDER VOCATION_PATHS TALENTS ADVANCED_PATHS COMBAT_TESTS CROWNS PATH_PASSIVES SPECIALIZATIONS SEWER_WARDS DUNGEONS MAIN_BOSSES MAIN_POOLS MINE_NODES CRAFT_MATS HUNT_ZONES BIOME_NAMES PORTALS FUSIONS QUEST_MATS".split(' '))out[k]=window[k];
  out.npcs=npcs.map(n=>[n.name,n.role,n.npcKind,n.city?.name,n.x/TILE,n.y/TILE,n.color,n.zone]);
  out.cities=CITIES.map(c=>[c.name,c.theme,c.x,c.y,c.desc]);out.sewers=sewerEntrances;
  // Atributos de referência, sem ativar o evento nem publicar coordenadas.
@@ -129,18 +129,20 @@ models = {
 }
 models["extra"] = [i for i in MOB_TYPES if i not in models["beast"]]
 models["mount"] = ["vassoura"]
-with sync_playwright() as pw:
-    for kind, ids in models.items():
-        needed = [
-            (i, v)
-            for i, v in enumerate(ids)
-            if args.retratos
-            or not (
-                out
-                / "img"
-                / (str(v) + ".webp" if kind == "mount" else f"{kind}/{v}.webp")
-            ).exists()
-        ]
+for kind, ids in models.items():
+    needed = [
+        (i, v)
+        for i, v in enumerate(ids)
+        if args.retratos
+        or not (
+            out
+            / "img"
+            / (str(v) + ".webp" if kind == "mount" else f"{kind}/{v}.webp")
+        ).exists()
+    ]
+    if not needed:
+        continue
+    with sync_playwright() as pw:
         for start in range(0, len(needed), 170):
             b, t = game(pw)
             t.evaluate(Path(__file__).with_name("retrato.js").read_text())
@@ -183,6 +185,8 @@ def sheet(s, ids):
         art[k] = s + ":" + str(i)
 
 
+for atlas, ids in TRAIL_SHEETS.items():
+    sheet(atlas, ids)
 sheet(
     "feras",
     "werewolf goblin skeleton spider treant polarbear scorpion elemental slime boar golem griffin vampire yeti salamander bat",
@@ -289,9 +293,16 @@ def beast(
 
 
 for t, m in MOB_TYPES.items():
-    if m.get("weak"):
+    if m.get("weak") and not m.get("huntBiome"):
         continue
     drops = [m[k] for k in ("loot", "loot2") if m.get(k)]
+    if m.get("huntBiome"):
+        a = beast(t, t, drops=drops)
+        a["desc"] = m["egg"]
+        a["family"] = model[m["model"]]["familia"]
+        a["pt"] = spots[t].copy()
+        assert a["pt"], t
+        continue
     source = MOB_TYPES[m["model"]]["name"] if m.get("model") else m["name"]
     dest = next(
         (d[1] for d in DIST73["destino"] + DIST73["destino4"] if d[0] == source), None
@@ -641,7 +652,9 @@ def item(
         + ic[1:]
     )
     assert id not in inventory, id
-    if cat == "magia":
+    if cat == "magia" and spells[id].get("prey"):
+        im = art[id]
+    elif cat == "magia":
         pos = list(spells).index(id)
         im = "magias:" + str(pos // 3 if pos < 42 else 14 + pos - 42)
     if id == "vassoura_poente":
@@ -670,6 +683,10 @@ def item(
             size=f"{s['comp']} × {s['larg']} × {s['esp']} cm",
             hands=s.get("maos"),
         )
+    if D73_ITEM.get(id, {}).get("huntType") or id in TRAIL_SHEETS["oficina"].split():
+        c["im"] = art[id]
+    elif id in ("corda_com_gancho_de_aco", "picareta_de_aco"):
+        c["im"] = art[id.removesuffix("_aco") + "_ferro"]
     inventory[id] = compact(c)
     seenItems[norm(n)] = id
 
@@ -731,6 +748,12 @@ for id, v in D73_ITEM.items():
         "ferramenta",
     ]:
         details.update(mat=v["material"], need=v["criaturaFonte"])
+    if v["fonte"] == "trilha":
+        src = [f"Grimório (K) → Oficina da cidade · {v['qty']}× {v['material']} de {v['criaturaFonte']}"]
+        details.update(need=v["criaturaFonte"], mat=f"{v['qty']}× {v['material']}")
+        mon[v["huntType"]].setdefault("recipes", []).append(id)
+        if c == "arma":
+            src.append("Antes de equipar, conclua a primeira arma da sua classe")
     if v["fonte"] == "escamas":
         src = [
             "Grimório (K) → Oficina da cidade · 1× "
@@ -770,6 +793,10 @@ for id, v in D73_ITEM.items():
         **details,
     )
 for s in codexSpells:
+    if s.get("prey"):
+        item(s["id"], s["name"], "magia", s["level"], "raro", None,
+             f"Vença {s['need']} vezes · {MOB_TYPES[s['prey']]['name']}",
+             s["desc"], s["schools"][0])
     if s.get("boss"):
         item(
             s["id"],
@@ -898,7 +925,8 @@ for i, n in enumerate(
         + list(QUEST_MATS)
         + [p["mat"] for p in MINE_NODES]
         + [x[3] for x in raw.values()]
-        + [n for b in beasts for n in b["drop"]]
+        + [n for b in beasts if not b.get("recipes") for n in b["drop"]]
+        + [n for b in beasts if b.get("recipes") for n in b["drop"]]
     )
 ):
     if not n or norm(n) in seenItems:
@@ -907,6 +935,9 @@ for i, n in enumerate(
 for m in beasts:
     m["loot"] = [seenItems[norm(d)] for d in m["drop"] if norm(d) in seenItems]
     for k in m["loot"]:
+        if m.get("recipes"):
+            inventory[k]["im"] = art["mat_" + m["id"]]
+            inventory[k]["recipes"] = m["recipes"]
         if m["pt"] or m["mode"] == "Evento":
             inventory[k].setdefault("fromMob", []).append(m["id"])
     del m["drop"]

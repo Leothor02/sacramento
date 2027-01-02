@@ -1174,3 +1174,9 @@ aside {
 #tools {
   scroll-margin-top: 12px;
 }
+
+/* As pranchas das trilhas têm células quadradas. */
+.art .sheet.trailSheet { aspect-ratio: 1; }
+.art.item .sheet.trailSheet { mix-blend-mode: normal; }
+.art .sheet.highPortrait { top: 79%; }
+.tabs { gap: clamp(12px, 1.65vw, 30px); }

@@ -5,7 +5,7 @@
  ok(player.x/TILE===483&&player.y/TILE===1599.5&&PORTO.name==="Porto Horizon",'spawn point');
  ok(normal.length===11&&HUNT_ZONES.length===1549&&monsters.filter(m=>m.unique).length===0,'initial');
  ok(HUNT_ZONES.every((z,i)=>i===z.index&&huntSectors.get(huntSector(z.x,z.y)).includes(z)),'sectors');
- ok(Object.keys(MOB_TYPES).length===171&&Object.keys(D73_ITEM).length===1015&&codexSpells.length===53&&craftList().length===18,'catalog');
+ ok(Object.keys(MOB_TYPES).length===181&&Object.keys(D73_ITEM).length===1037&&codexSpells.length===64&&craftList().length===40,'catalog');
  ok(CITIES.every(c=>cityByName(c.legacyName)===c&&migrateCityNameText(c.name)===c.name),'city aliases');
  ok(sewerEntrances.every(d=>{player.x=d.x*TILE;player.y=d.y*TILE;return nearestInteract()?.kind==='sewer'}),'sewers');
  function at(d){player.x=(d.x+.5)*TILE;player.y=(d.y+.5)*TILE}
@@ -90,5 +90,5 @@
    restoreWorldRespawn(makeWorldRespawn(SPAWN.x,SPAWN.y,PORTO.name));
    ok(!dungeon&&player.zone==="world"&&!R3.realmScene&&!monsters.some(m=>m.realm),"cleanup");
  }
- stats.event=types.length;return stats
+ showDialog=origShow;stats.event=types.length;return stats
 }

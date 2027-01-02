@@ -22,3 +22,18 @@ As ilustrações em folhas de imagens foram geradas com IA para esta edição do
 - Os atalhos podem ser alterados em Controles. Um clique direito no botão da magia também abre o grimório.
 
 Os níveis e os valores de equipamentos do catálogo não implicam disponibilidade em loja. As fichas indicam as fontes conhecidas. Confirme os nomes e as rotas no guia antes de publicar mudanças.
+
+## Trilhas de caça
+
+A aba **Trilhas** do bestiário lista as dez espécies regionais. Em **Itens**, o mesmo filtro reúne materiais, equipamentos, tônicos e técnicas. Cada ficha indica a receita, o local da caçada ou a técnica aprendida. Na cidade, abra o grimório com **K** e escolha **Oficina da cidade**. A aba **Disponíveis** considera o nível e os materiais presentes na mochila.
+
+O progresso das caçadas pertence ao personagem durante a partida. As vitórias contam antes de aprender a escola. Cavaleiro e ferreiro estudam a mesma espécie. As receitas usam materiais e preservam a exigência de concluir a primeira arma para equipar armas do catálogo. Os chefes de evento não entram no progresso das trilhas.
+
+O jogo associa as imagens das pranchas aos identificadores em `TRAIL_SHEETS`. As imagens em `guia/img/trilhas.webp` e `guia/img/forja.webp` têm 4 × 4 células. A prancha `guia/img/oficina.webp` tem 5 × 5. São ilustrações de referência feitas com IA. A corda e a picareta de aço usam os ícones das versões de ferro. As fichas também exibem o modelo do motor 3D quando disponível. Ao trocar uma prancha, atualize também a cópia incorporada no CSS do jogo para manter as imagens disponíveis offline.
+
+Para gerar uma edição portátil e conferir reinos e trilhas, execute na raiz do projeto.
+
+```sh
+python3 tools/guia/portatil.py ../Sacramento-Trilhas-PC.html
+python3 tools/testar_reinos.py ../Sacramento-Trilhas-PC.html
+```
