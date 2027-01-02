@@ -309,7 +309,7 @@ function draw() {
   };
   const matches = {
     mob: (o) => !o.b && o.pt,
-    boss: (o) => o.b && o.pt,
+    boss: (o) => o.b && (o.pt || o.mode === "Evento"),
     plan: (o) => o.mode === "Projeto",
     fav: marked,
   };
@@ -395,7 +395,7 @@ const chip = (k, id, text) =>
 const mapChip = (key, text = "Ver no mapa") =>
   `<a class="chip" href="#mapa/${key}">${icon("pin")} ${esc(text)}</a>`;
 function bossName(s) {
-  return D.bestiario.find((m) => m.b && m.pt && norm(m.n) === norm(s.boss));
+  return D.bestiario.find((m) => m.b && (m.pt || m.mode === "Evento") && norm(m.n) === norm(s.boss));
 }
 function tactic(m) {
   let notes = [];
@@ -403,6 +403,10 @@ function tactic(m) {
     notes.push(
       "Limpe a sala antes de enfrentar o chefe. Atravesse a ponte e lute em chão seco, com espaço para recuar.",
     );
+  if (m.mode === "Evento")
+    notes.push("A aparição só ocorre durante um evento, sem coordenadas fixas. Limpe a área próxima antes de iniciar o combate.");
+  if (m.mode === "Abismo" || m.mode === "Coliseu")
+    notes.push("Conclua as 11 masmorras comuns. Siga o ponto vermelho no mapa do andar e atravesse os canais pelas pontes. Enfrente o guardião em terreno aberto.");
   if (m.mode === "Chefe do mundo" || m.mode === "")
     notes.push(
       "Elimine a patrulha ao redor. Mantenha o combate perto do ponto marcado para que o chefe não volte à base e fique imune.",
@@ -454,8 +458,9 @@ function monster(o) {
   let location = locations.length
     ? `<p>${esc(o.regions.join(" · "))}</p>${mapChip(o.id, spots.length ? "Ver caçadas (" + fmt(spots.length) + ")" : "Ver no mapa")}`
     : " ";
+  if (o.mode === "Evento") location = "Somente em eventos, em local variável.";
   if (o.fl?.length)
-    location += `<details><summary>Andares e atributos por encontro</summary>${o.fl.map(([i, f, l, h, a]) => fact(esc(places[i].n) + " · −" + f, "Nv. " + l + " · " + fmt(h) + " PV · " + fmt(a) + " ATQ")).join("")}</details>`;
+    location += `<details><summary>Andares e atributos por encontro</summary>${o.fl.map(([i, f, l, h, a]) => fact(esc(places[i].n) + (places[i].n.startsWith("Coliseu") ? " · +" : " · −") + f, "Nv. " + l + " · " + fmt(h) + " PV · " + fmt(a) + " ATQ")).join("")}</details>`;
   html += section("Onde encontrar", location);
   const unlock = Object.values(D.spells).filter(
     (s) => s.boss && norm(s.boss) === norm(o.n),

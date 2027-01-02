@@ -24,7 +24,7 @@ for k in kinds:
             if im and not (u / "img" / (im.split(":")[0] + ".webp")).exists():
                 errors.append(im)
 for a in data["bestiario"]:
-    assert bool(a.get("pt")) == (a.get("mode") != "Projeto")
+    assert bool(a.get("pt")) == (a.get("mode") not in ("Projeto", "Evento"))
     for i in a.get("pt", []):
         assert a["id"] in data["places"][i]["t"], a["id"]
 for p in data["places"]:
@@ -51,8 +51,15 @@ with sync_playwright() as pw:
     assert p.locator("article").count() == 1
     p.locator("[data-tab=all]").click()
     p.fill("input", "dragao jovem")
-    p.locator(".open").first.click()
+    p.locator('.open[href="#bestiario/lavadragon"]').click()
 
+    p.wait_for_selector("dialog[open]")
+    assert "Somente em eventos" in p.locator("dialog").inner_text()
+    assert not p.locator('dialog a[href^="#mapa"]').count()
+    p.keyboard.press("Escape")
+    p.locator("dialog").wait_for(state="hidden")
+    p.fill("input", "Coração de Sacramento")
+    p.locator('.open[href="#bestiario/coliseu-50"]').click()
     p.wait_for_selector("dialog[open]")
     p.locator('dialog a[href^="#mapa"]').first.click()
     p.wait_for_selector("#point h3")

@@ -47,15 +47,23 @@ with sync_playwright() as pw:
  let out={};for(let k of "toolRecipes charmBonuses ART75 catalogShields catalogArmor codexBrews codexSpells VOCATION_ALIASES D73_ITEM PATH_LEVELS CLASSES WEAPONS SHIELDS ITEMS LOOT_PRICES MOB_TYPES QUESTS ATTRS RELICS ARMOR SLOT_NAMES BOOKS ARTIFACTS DIST73 FOOD76 FORM71_C FORM71_I PROFS RACES ORIGINS SCHOOL_DATA SCHOOL_ORDER VOCATION_PATHS TALENTS ADVANCED_PATHS COMBAT_TESTS CROWNS PATH_PASSIVES SPECIALIZATIONS SEWER_WARDS DUNGEONS MAIN_BOSSES MAIN_POOLS MINE_NODES CRAFT_MATS HUNT_ZONES BIOME_NAMES PORTALS FUSIONS QUEST_MATS".split(' '))out[k]=window[k];
  out.npcs=npcs.map(n=>[n.name,n.role,n.npcKind,n.city?.name,n.x/TILE,n.y/TILE,n.color,n.zone]);
  out.cities=CITIES.map(c=>[c.name,c.theme,c.x,c.y,c.desc]);out.sewers=sewerEntrances;
- out.boss=monsters.map(m=>[m.name,m.type,m.x/TILE,m.y/TILE,m.level,m.hp,m.dmg,m.xp,m.relicDrop]);
+ // Atributos de referência, sem ativar o evento nem publicar coordenadas.
+ out.boss=EVENT_BOSSES.map(d=>{
+   let m=makeEventBoss(d,PORTO.x,PORTO.y); monsters.pop();
+   return [m.name,m.type,null,null,m.level,m.hp,m.dmg,m.xp,m.relicDrop];
+ });
  return out}""")
     z = t.evaluate("""()=>{
  while(R3.buildQueue)pumpInit3D(1000);startMusic=beep=sfx=()=>{};selectedClass="guerreiro";enterWorld();hideZoneLoading();R3.renderer.render=()=>{};
  updateHUD=snapCamera=showZoneLoading=toast=()=>{};
  let out={sites:HUNT_ZONES.map(z=>{let used=[],types=[];for(let i=0;i<z.n;i++){let p=huntPosition(z,i,used);if(!p)continue;used.push(p);types.push(z.types?z.types[i%z.types.length]:z.type)}return [...new Set(types)]}),world:[TW,TH],zones:HUNT_ZONES.map(z=>biomeAt(z.x,z.y)),floors:[]};
  for(let d of DUNGEONS.concat(sewerEntrances)){
+ if(dungeon)exitDungeon();
+ if(d.main)DUNGEONS.filter(t=>!t.main).forEach(markDungeonCleared);
  for(let f=1;f<=d.floors;f++){
  enterDungeonFloor(d,f,f===1,'down');
+ if(dungeon?.def!==d||dungeon.floor!==f)throw Error(d.id+' '+f);
+ if(d.main)dungeon.bossDead=true; // simula vitória para extrair o próximo andar
  let rows={}; for(let m of monsters.filter(m=>m.zone===player.zone)){
  if(!m.elite||m.boss)rows[m.type+'-'+!!m.boss]={n:m.name,t:m.type,l:m.level,h:m.maxHp,a:Math.round(m.dmg),b:!!m.boss,p:!!m.poison,r:!!m.ranged,drop:m.relicDrop,rare:m.dist73Boss}}
  out.floors.push([d.id,f,Object.values(rows)])}
@@ -215,7 +223,9 @@ entrances = {
         + " andar"
         + ("es" if d["floors"] > 1 else "")
         + " · "
-        + d.get("boss", ""),
+        + d.get("boss", "")
+        + (" · Conclua as 11 masmorras comuns. Destino final · " +
+           ("Céu" if d.get("ascending") else "Inferno") if d.get("main") else ""),
     )
     for d in DUNGEONS + sewers
 }
@@ -309,9 +319,9 @@ for i, (n, t, x, y, l, h, a, xp, relic) in enumerate(boss):
         True,
         ill="chefes:" + str([13, 14, 12, 15][i]) if i < 4 else art[t],
         drops=drops,
-        mode="Chefe do mundo",
+        mode="Evento",
     )
-    cur["pt"] = [place("Chefe", cur["n"], x, y, "", [id])]
+    cur["regions"] = ["Somente em eventos"]
 for dk, level, rows in z["floors"]:
     d = next(a for a in DUNGEONS + sewers if a["id"] == dk)
     idx = entrances[dk]
@@ -336,7 +346,10 @@ for dk, level, rows in z["floors"]:
                             row = next(j for j in DIST73["bosses"] if j[0] == m["rare"])
                             ill = "abismo:" + str(16 + DIST73["bosses"].index(row))
                             drops = [D73_ITEM[k]["nome"] for k in row[4]]
+                        elif d.get("ascending"):
+                            mode = "Coliseu"
                         elif d.get("main"):
+                            mode = "Abismo"
                             ill = "abismo:" + str(10 + level // 10)
                         elif level == d["floors"]:
                             ill = "abismo:" + str(DUNGEONS.index(d))
@@ -379,6 +392,8 @@ for t, v in raw.items():
     if t not in mon and norm(v[1].replace(" (chefe)", "")) not in seen:
         beast(t, t, drops=[v[3]])
 for m in mon.values():
+    if m["mode"] == "Evento":
+        continue
     if not m["pt"]:
         m["mode"] = "Projeto"
     if m["fl"] and not any(places[i]["k"] == "Caçada" for i in m["pt"]):
@@ -721,7 +736,7 @@ for id, v in D73_ITEM.items():
             "Grimório (K) → Oficina da cidade · 1× "
             + v["material"]
             + " · "
-            + clean(v["criaturaFonte"])
+            + clean(v["criaturaFonte"]) + " (evento)"
         ]
         details["need"] = clean(v["criaturaFonte"])
     if id in charmBonuses:
@@ -892,7 +907,7 @@ for i, n in enumerate(
 for m in beasts:
     m["loot"] = [seenItems[norm(d)] for d in m["drop"] if norm(d) in seenItems]
     for k in m["loot"]:
-        if m["pt"]:
+        if m["pt"] or m["mode"] == "Evento":
             inventory[k].setdefault("fromMob", []).append(m["id"])
     del m["drop"]
 featured = [
